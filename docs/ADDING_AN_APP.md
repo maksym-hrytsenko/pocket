@@ -1,0 +1,73 @@
+# Як додати новий застосунок
+
+Новий застосунок — це новий репозиторій `vulyk-<id>` поруч із хабом (`~/Projects/vulyk-<id>`). Код хабу при цьому не змінюється, змінюється лише `apps.json`.
+
+## Швидкий шлях (шаблон)
+
+```bash
+cd ~/Projects/Vulyk
+make new-module ID=habits NAME="Звички" GITHUB=1
+```
+
+Команда:
+1. створює `../vulyk-habits` із шаблону `Templates/Module`: `Package.swift`, `vulyk-module.json`, точку входу `HabitsAppModule`, перший екран, тексти uk/ru/en, тест, README, CLAUDE.md, Makefile;
+2. робить перший коміт;
+3. з `GITHUB=1` створює приватний репозиторій `maksym-hrytsenko/vulyk-habits` і пушить його;
+4. додає запис в `apps.json` хабу.
+
+Далі:
+
+```bash
+make local          # зібрати хаб з робочою копією нового застосунку й поставити на iPhone
+```
+
+Коли застосунок готовий: коміт і `git push` у його репозиторії, коміт `apps.json` у хабі. Відтоді `make weekly` тягне його з GitHub.
+
+Додаткові параметри: `python3 tools/vulyk.py new-module --help` (`--product`, `--repo-name`, `--dir`, `--no-register`).
+
+## Вручну (або для наявного проєкту)
+
+1. **Репозиторій** `vulyk-<id>` із `Package.swift`:
+   ```swift
+   // swift-tools-version:6.0
+   let package = Package(
+       name: "vulyk-<id>",
+       defaultLocalization: "uk",
+       platforms: [.iOS(.v17)],
+       products: [.library(name: "<Product>", targets: ["<Product>"])],
+       dependencies: [.package(name: "vulyk-kit", path: "../vulyk-kit")],
+       targets: [
+           .target(name: "<Product>",
+                   dependencies: [.product(name: "VulykKit", package: "vulyk-kit")],
+                   resources: [.process("Resources")]),
+       ]
+   )
+   ```
+2. **`vulyk-module.json`** у корені (опис полів — у [ARCHITECTURE.md](ARCHITECTURE.md#vulyk-modulejson-корінь-репозиторію-модуля)).
+3. **Точка входу**: публічний тип, що реалізує `HubModule` (див. `vulyk-demo/Sources/DemoApp/DemoAppModule.swift`).
+4. **Тексти**: `Sources/<Product>/Resources/{uk,ru,en}.lproj/Localizable.strings`, ключі з префіксом `<id>.`, використання через `String(localized: "...", bundle: .module)` / `Text("...", bundle: .module)`.
+5. **Реєстрація в хабі**: запис в `apps.json`:
+   ```json
+   { "id": "<id>", "repo": "https://github.com/maksym-hrytsenko/vulyk-<id>.git", "ref": "main", "localPath": "../vulyk-<id>" }
+   ```
+   `ref` — гілка або тег. Щоб тимчасово вимкнути застосунок, додай `"enabled": false`.
+6. `make local` (робоча копія) або `make weekly` (з GitHub).
+
+## Перенесення наявного застосунку (наприклад, 20·20·20)
+
+1. Логіку й екрани перенеси в пакет `vulyk-<id>`. `@main`, `App`, `AppDelegate` і `Info.plist` не переносяться: їх замінює хаб.
+2. `UserDefaults.standard` → `context.defaults`; файли → `context.storageDirectory`; `UNUserNotificationCenter` → `context.notifier` (для обробки тапів — `context.onNotificationTap`).
+3. `NavigationStack` у корені прибери (або обери `presentation: .fullScreen` і додай кнопку `context.exitToHub()`).
+4. Ключі Info.plist (камера тощо) перетвори на `permissions` у `vulyk-module.json`.
+5. Фонові задачі (`BGTaskScheduler`), розширення, віджети, App Intents поки не входять у контракт: див. [ROADMAP](ROADMAP.md).
+6. Перевір перед встановленням: дані старого окремого застосунку **не переносяться автоматично** (інший bundle ID). Якщо вони потрібні, спочатку експортуй їх.
+
+## Чек-лист
+
+- [ ] Залежить тільки від `vulyk-kit` і системних фреймворків
+- [ ] Імена Swift-таргетів починаються з `<Product>` (без конфліктів з іншими модулями)
+- [ ] Немає `NavigationStack` у кореневому екрані (для `.hubNavigation`)
+- [ ] Тексти uk/ru/en з префіксом `<id>.`; кольори семантичні (тема системна)
+- [ ] Дані тільки в `context.defaults` / `context.storageDirectory`
+- [ ] Дозволи перелічені в `vulyk-module.json`
+- [ ] `make test` у репозиторії модуля і `make local` у хабі проходять
