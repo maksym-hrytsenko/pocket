@@ -1,7 +1,7 @@
 import SwiftUI
-import VulykKit
+import PocketKit
 
-/// Entry point the Vulyk hub uses (see `entry` in vulyk-module.json).
+/// Entry point the Pocket hub uses (see `entry` in pocket-module.json).
 public enum __PRODUCT__Module: HubModule {
     public static var manifest: ModuleManifest {
         ModuleManifest(

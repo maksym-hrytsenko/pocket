@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import VulykKit
+import PocketKit
 
 /// Tracks when the hub's provisioning profile expires (7 days with a free Apple ID)
 /// and keeps two local reminders scheduled before that moment.
@@ -8,8 +8,8 @@ import VulykKit
 @Observable
 final class SigningMonitor {
     /// Hub-owned notifications use the same scoped notifier as modules,
-    /// under an id no module can take (tools/vulyk.py rejects it).
-    static let notifierID = "vulyk-hub"
+    /// under an id no module can take (tools/pocket.py rejects it).
+    static let notifierID = "pocket-hub"
 
     /// Shows the in-app warning this long before expiry.
     static let warningInterval: TimeInterval = 2 * 24 * 3600

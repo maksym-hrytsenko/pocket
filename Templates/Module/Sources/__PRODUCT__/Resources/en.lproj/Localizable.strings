@@ -1,5 +1,5 @@
 /* __DISPLAY_NAME__: English. Keys start with the module id; keep them identical in uk/ru/en. */
 "__MODULE_ID__.name" = "__DISPLAY_NAME__";
-"__MODULE_ID__.summary" = "A new Vulyk app";
+"__MODULE_ID__.summary" = "A new Pocket app";
 "__MODULE_ID__.empty.title" = "__DISPLAY_NAME__ goes here";
-"__MODULE_ID__.empty.message" = "The module is connected to Vulyk. Start with __PRODUCT__RootView.swift.";
+"__MODULE_ID__.empty.message" = "The module is connected to Pocket. Start with __PRODUCT__RootView.swift.";

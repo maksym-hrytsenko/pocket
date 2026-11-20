@@ -1,6 +1,6 @@
-/* Vulyk hub: Localizable (ru). Keep keys identical in uk/ru/en. */
+/* Pocket hub: Localizable (ru). Keep keys identical in uk/ru/en. */
 
-"hub.title" = "Вулик";
+"hub.title" = "Pocket";
 "hub.settings" = "Настройки";
 "hub.done" = "Готово";
 "hub.empty.title" = "Пока нет приложений";
@@ -8,9 +8,9 @@
 "signing.banner.soon" = "Подпись скоро истечёт";
 "signing.banner.expired" = "Подпись истекла";
 "signing.banner.hint" = "Подключи iPhone к Mac и выполни make weekly.";
-"signing.notification.title" = "Вулик: нужна переподпись";
+"signing.notification.title" = "Pocket: нужна переподпись";
 "signing.notification.day" = "Подпись истекает завтра. Подключи iPhone и выполни make weekly.";
-"signing.notification.hours" = "Подпись истекает через несколько часов. После этого Вулик не запустится до переустановки.";
+"signing.notification.hours" = "Подпись истекает через несколько часов. После этого Pocket не запустится до переустановки.";
 "module.settings.title" = "Настройки";
 "module.settings.empty" = "У этого приложения нет настроек.";
 "module.settings.reset" = "Сбросить настройки";
@@ -26,7 +26,7 @@
 "module.info.permissions" = "Разрешения";
 "settings.general" = "Общие";
 "settings.language" = "Язык";
-"settings.language.footer" = "Язык Вулика и всех приложений меняется в системных настройках iOS. Тема всегда соответствует системной.";
+"settings.language.footer" = "Язык Pocket и всех приложений меняется в системных настройках iOS. Тема всегда соответствует системной.";
 "settings.reopenLast" = "Открывать последнее приложение";
 "settings.notifications" = "Уведомления";
 "settings.notifications.status" = "Статус";
@@ -38,9 +38,9 @@
 "settings.signing" = "Подпись";
 "settings.signing.validUntil" = "Действительна до";
 "settings.signing.unknown" = "Неизвестно (симулятор)";
-"settings.signing.footer" = "Бесплатная подпись действует 7 дней. Каждую неделю переустанавливай Вулик командой make weekly — данные приложений сохраняются.";
+"settings.signing.footer" = "Бесплатная подпись действует 7 дней. Каждую неделю переустанавливай Pocket командой make weekly — данные приложений сохраняются.";
 "settings.modules" = "Приложения";
-"settings.about" = "О Вулике";
+"settings.about" = "О Pocket";
 "settings.about.version" = "Версия";
 "settings.about.built" = "Собрано";
 "settings.about.source" = "Источник приложений";

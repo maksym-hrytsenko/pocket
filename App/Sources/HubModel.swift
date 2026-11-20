@@ -1,5 +1,5 @@
 import SwiftUI
-import VulykKit
+import PocketKit
 
 /// Hub state: which modules exist, their contexts, navigation and hub preferences.
 /// Holds no module-specific logic.

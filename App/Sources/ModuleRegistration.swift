@@ -1,7 +1,7 @@
 import SwiftUI
-import VulykKit
+import PocketKit
 
-/// Where a compiled-in module came from. Filled in by `tools/vulyk.py generate`.
+/// Where a compiled-in module came from. Filled in by `tools/pocket.py generate`.
 struct ModuleSource: Sendable {
     /// Git remote of the module repository.
     var repo: String

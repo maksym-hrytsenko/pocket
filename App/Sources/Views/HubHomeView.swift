@@ -1,5 +1,5 @@
 import SwiftUI
-import VulykKit
+import PocketKit
 
 /// The hub's only real screen: the list of embedded modules.
 struct HubHomeView: View {

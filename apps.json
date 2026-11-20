@@ -1,15 +1,15 @@
 {
   "kit": {
-    "repo": "https://github.com/maksym-hrytsenko/vulyk-kit.git",
+    "repo": "https://github.com/maksym-hrytsenko/pocket-kit.git",
     "ref": "main",
-    "localPath": "../vulyk-kit"
+    "localPath": "../pocket-kit"
   },
   "apps": [
     {
       "id": "demo",
-      "repo": "https://github.com/maksym-hrytsenko/vulyk-demo.git",
+      "repo": "https://github.com/maksym-hrytsenko/pocket-demo.git",
       "ref": "main",
-      "localPath": "../vulyk-demo"
+      "localPath": "../pocket-demo"
     }
   ]
 }

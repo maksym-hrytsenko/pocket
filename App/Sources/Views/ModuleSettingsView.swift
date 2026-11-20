@@ -1,5 +1,5 @@
 import SwiftUI
-import VulykKit
+import PocketKit
 
 /// Hub-rendered settings of one module: the settings declared in its manifest,
 /// its notifications and where its code came from.

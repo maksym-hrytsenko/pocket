@@ -1,4 +1,4 @@
-// Renders the Vulyk app icon (honeycomb on a honey gradient) as a 1024x1024 PNG.
+// Renders the Pocket app icon (honeycomb on a honey gradient) as a 1024x1024 PNG.
 // Usage: swift tools/make-icon.swift App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 import AppKit
 

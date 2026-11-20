@@ -1,6 +1,6 @@
 # XcodeGen spec. Do not run xcodegen directly: use `make project`, which first
 # generates Generated/modules.yml (module packages, dependencies, permissions).
-name: Vulyk
+name: Pocket
 include:
   - path: Generated/modules.yml
     relativePaths: false
@@ -11,13 +11,13 @@ options:
   developmentLanguage: uk
 
 packages:
-  # The contract package. Always taken from .modules/ (see tools/vulyk.py sync),
-  # the same copy every module refers to as ../vulyk-kit.
-  vulyk-kit:
-    path: .modules/vulyk-kit
+  # The contract package. Always taken from .modules/ (see tools/pocket.py sync),
+  # the same copy every module refers to as ../pocket-kit.
+  pocket-kit:
+    path: .modules/pocket-kit
 
 targets:
-  Vulyk:
+  Pocket:
     type: application
     platform: iOS
     sources:
@@ -38,7 +38,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "Вулик"
+        CFBundleDisplayName: "Pocket"
         CFBundleDevelopmentRegion: uk
         CFBundleLocalizations: [uk, ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -47,5 +47,5 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
     dependencies:
-      - package: vulyk-kit
-        product: VulykKit
+      - package: pocket-kit
+        product: PocketKit

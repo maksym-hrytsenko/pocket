@@ -1,6 +1,6 @@
-/* Vulyk hub: Localizable (en). Keep keys identical in uk/ru/en. */
+/* Pocket hub: Localizable (en). Keep keys identical in uk/ru/en. */
 
-"hub.title" = "Vulyk";
+"hub.title" = "Pocket";
 "hub.settings" = "Settings";
 "hub.done" = "Done";
 "hub.empty.title" = "No apps yet";
@@ -8,9 +8,9 @@
 "signing.banner.soon" = "Signing expires soon";
 "signing.banner.expired" = "Signing has expired";
 "signing.banner.hint" = "Connect your iPhone to the Mac and run make weekly.";
-"signing.notification.title" = "Vulyk: re-signing needed";
+"signing.notification.title" = "Pocket: re-signing needed";
 "signing.notification.day" = "Signing expires tomorrow. Connect your iPhone and run make weekly.";
-"signing.notification.hours" = "Signing expires in a few hours. After that Vulyk won't launch until reinstalled.";
+"signing.notification.hours" = "Signing expires in a few hours. After that Pocket won't launch until reinstalled.";
 "module.settings.title" = "Settings";
 "module.settings.empty" = "This app has no settings.";
 "module.settings.reset" = "Reset settings";
@@ -26,7 +26,7 @@
 "module.info.permissions" = "Permissions";
 "settings.general" = "General";
 "settings.language" = "Language";
-"settings.language.footer" = "The language of Vulyk and all its apps is changed in iOS Settings. The theme always follows the system.";
+"settings.language.footer" = "The language of Pocket and all its apps is changed in iOS Settings. The theme always follows the system.";
 "settings.reopenLast" = "Reopen last app on launch";
 "settings.notifications" = "Notifications";
 "settings.notifications.status" = "Status";
@@ -38,9 +38,9 @@
 "settings.signing" = "Signing";
 "settings.signing.validUntil" = "Valid until";
 "settings.signing.unknown" = "Unknown (simulator)";
-"settings.signing.footer" = "Free signing lasts 7 days. Reinstall Vulyk weekly with make weekly; app data is kept.";
+"settings.signing.footer" = "Free signing lasts 7 days. Reinstall Pocket weekly with make weekly; app data is kept.";
 "settings.modules" = "Apps";
-"settings.about" = "About Vulyk";
+"settings.about" = "About Pocket";
 "settings.about.version" = "Version";
 "settings.about.built" = "Built";
 "settings.about.source" = "Apps source";

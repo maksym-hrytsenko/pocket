@@ -1,9 +1,9 @@
 import SwiftUI
 import UserNotifications
-import VulykKit
+import PocketKit
 
 @main
-struct VulykApp: App {
+struct PocketApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = HubModel.shared
     @State private var signing = SigningMonitor()

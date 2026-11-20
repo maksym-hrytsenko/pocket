@@ -1,6 +1,6 @@
-/* Vulyk hub: Localizable (uk). Keep keys identical in uk/ru/en. */
+/* Pocket hub: Localizable (uk). Keep keys identical in uk/ru/en. */
 
-"hub.title" = "Вулик";
+"hub.title" = "Pocket";
 "hub.settings" = "Налаштування";
 "hub.done" = "Готово";
 "hub.empty.title" = "Ще немає застосунків";
@@ -8,9 +8,9 @@
 "signing.banner.soon" = "Підпис скоро спливе";
 "signing.banner.expired" = "Підпис сплив";
 "signing.banner.hint" = "Під'єднай iPhone до Mac і виконай make weekly.";
-"signing.notification.title" = "Вулик: потрібен перепідпис";
+"signing.notification.title" = "Pocket: потрібен перепідпис";
 "signing.notification.day" = "Підпис спливає завтра. Під'єднай iPhone і виконай make weekly.";
-"signing.notification.hours" = "Підпис спливає за кілька годин. Після цього Вулик не запуститься до перевстановлення.";
+"signing.notification.hours" = "Підпис спливає за кілька годин. Після цього Pocket не запуститься до перевстановлення.";
 "module.settings.title" = "Налаштування";
 "module.settings.empty" = "Цей застосунок не має налаштувань.";
 "module.settings.reset" = "Скинути налаштування";
@@ -26,7 +26,7 @@
 "module.info.permissions" = "Дозволи";
 "settings.general" = "Загальні";
 "settings.language" = "Мова";
-"settings.language.footer" = "Мова Вулика й усіх застосунків змінюється в системних налаштуваннях iOS. Тема завжди відповідає системній.";
+"settings.language.footer" = "Мова Pocket й усіх застосунків змінюється в системних налаштуваннях iOS. Тема завжди відповідає системній.";
 "settings.reopenLast" = "Відкривати останній застосунок";
 "settings.notifications" = "Сповіщення";
 "settings.notifications.status" = "Статус";
@@ -38,9 +38,9 @@
 "settings.signing" = "Підпис";
 "settings.signing.validUntil" = "Дійсний до";
 "settings.signing.unknown" = "Невідомо (симулятор)";
-"settings.signing.footer" = "Безкоштовний підпис діє 7 днів. Щотижня перевстановлюй Вулик командою make weekly — дані застосунків зберігаються.";
+"settings.signing.footer" = "Безкоштовний підпис діє 7 днів. Щотижня перевстановлюй Pocket командою make weekly — дані застосунків зберігаються.";
 "settings.modules" = "Застосунки";
-"settings.about" = "Про Вулик";
+"settings.about" = "Про Pocket";
 "settings.about.version" = "Версія";
 "settings.about.built" = "Зібрано";
 "settings.about.source" = "Джерело застосунків";

@@ -1,17 +1,17 @@
-/* Vulyk hub: InfoPlist (ru). Keep keys identical in uk/ru/en. */
+/* Pocket hub: InfoPlist (ru). Keep keys identical in uk/ru/en. */
 
-"CFBundleDisplayName" = "Вулик";
-"NSCameraUsageDescription" = "Камера нужна приложениям Вулика, которые снимают фото или видео.";
-"NSMicrophoneUsageDescription" = "Микрофон нужен приложениям Вулика, которые записывают звук.";
-"NSPhotoLibraryUsageDescription" = "Доступ к фото нужен приложениям Вулика, которые работают с твоими изображениями.";
-"NSPhotoLibraryAddUsageDescription" = "Вулик сохраняет созданные приложениями изображения в Фото.";
-"NSLocationWhenInUseUsageDescription" = "Геопозиция нужна приложениям Вулика, которые работают с твоим местоположением.";
-"NSContactsUsageDescription" = "Контакты нужны приложениям Вулика, которые работают с людьми из твоего списка.";
-"NSCalendarsFullAccessUsageDescription" = "Календарь нужен приложениям Вулика, которые читают или создают события.";
-"NSRemindersFullAccessUsageDescription" = "Напоминания нужны приложениям Вулика, которые с ними работают.";
-"NSMotionUsageDescription" = "Данные движения нужны приложениям Вулика, которые считают активность.";
-"NSHealthShareUsageDescription" = "Данные здоровья нужны приложениям Вулика, которые их анализируют.";
-"NSHealthUpdateUsageDescription" = "Приложения Вулика записывают данные в Здоровье.";
-"NSSpeechRecognitionUsageDescription" = "Распознавание речи нужно приложениям Вулика с голосовым вводом.";
-"NSFaceIDUsageDescription" = "Face ID защищает личные данные в приложениях Вулика.";
-"NSBluetoothAlwaysUsageDescription" = "Bluetooth нужен приложениям Вулика, которые работают с устройствами рядом.";
+"CFBundleDisplayName" = "Pocket";
+"NSCameraUsageDescription" = "Камера нужна приложениям Pocket, которые снимают фото или видео.";
+"NSMicrophoneUsageDescription" = "Микрофон нужен приложениям Pocket, которые записывают звук.";
+"NSPhotoLibraryUsageDescription" = "Доступ к фото нужен приложениям Pocket, которые работают с твоими изображениями.";
+"NSPhotoLibraryAddUsageDescription" = "Pocket сохраняет созданные приложениями изображения в Фото.";
+"NSLocationWhenInUseUsageDescription" = "Геопозиция нужна приложениям Pocket, которые работают с твоим местоположением.";
+"NSContactsUsageDescription" = "Контакты нужны приложениям Pocket, которые работают с людьми из твоего списка.";
+"NSCalendarsFullAccessUsageDescription" = "Календарь нужен приложениям Pocket, которые читают или создают события.";
+"NSRemindersFullAccessUsageDescription" = "Напоминания нужны приложениям Pocket, которые с ними работают.";
+"NSMotionUsageDescription" = "Данные движения нужны приложениям Pocket, которые считают активность.";
+"NSHealthShareUsageDescription" = "Данные здоровья нужны приложениям Pocket, которые их анализируют.";
+"NSHealthUpdateUsageDescription" = "Приложения Pocket записывают данные в Здоровье.";
+"NSSpeechRecognitionUsageDescription" = "Распознавание речи нужно приложениям Pocket с голосовым вводом.";
+"NSFaceIDUsageDescription" = "Face ID защищает личные данные в приложениях Pocket.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth нужен приложениям Pocket, которые работают с устройствами рядом.";

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vulyk hub tooling: sync module repositories, generate the Xcode project glue,
+"""Pocket hub tooling: sync module repositories, generate the Xcode project glue,
 find the iPhone, track signing expiry and scaffold new modules.
 
 Standard library only. Normally called through the Makefile:
@@ -30,38 +30,38 @@ GENERATED_SWIFT = ROOT / "App" / "Generated" / "ModuleRegistry.swift"
 LAST_INSTALL = ROOT / "build" / "last-install.json"
 TEMPLATE_DIR = ROOT / "Templates" / "Module"
 
-KIT_DIR_NAME = "vulyk-kit"  # modules reference the kit as ../vulyk-kit
-HUB_TARGET = "Vulyk"
-RESERVED_IDS = {"vulyk-hub", "hub", "kit"}
+KIT_DIR_NAME = "pocket-kit"  # modules reference the kit as ../pocket-kit
+HUB_TARGET = "Pocket"
+RESERVED_IDS = {"pocket-hub", "hub", "kit"}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
-LAUNCH_AGENT_LABEL = "vulyk.signing-reminder"
+LAUNCH_AGENT_LABEL = "pocket.signing-reminder"
 
-# Permission (vulyk-module.json) -> Info.plist keys with the Ukrainian (development
+# Permission (pocket-module.json) -> Info.plist keys with the Ukrainian (development
 # region) text. Translations live in App/Resources/*.lproj/InfoPlist.strings.
 PERMISSION_PLIST: dict[str, dict[str, str]] = {
     "notifications": {},
-    "camera": {"NSCameraUsageDescription": "Камера потрібна застосункам Вулика, які знімають фото чи відео."},
-    "microphone": {"NSMicrophoneUsageDescription": "Мікрофон потрібен застосункам Вулика, які записують звук."},
-    "photos": {"NSPhotoLibraryUsageDescription": "Доступ до фото потрібен застосункам Вулика, які працюють з твоїми зображеннями."},
-    "photosAdd": {"NSPhotoLibraryAddUsageDescription": "Вулик зберігає створені застосунками зображення у Фото."},
-    "location": {"NSLocationWhenInUseUsageDescription": "Геопозиція потрібна застосункам Вулика, які працюють з місцем, де ти є."},
-    "contacts": {"NSContactsUsageDescription": "Контакти потрібні застосункам Вулика, які працюють з людьми з твого списку."},
-    "calendar": {"NSCalendarsFullAccessUsageDescription": "Календар потрібен застосункам Вулика, які читають чи створюють події."},
-    "reminders": {"NSRemindersFullAccessUsageDescription": "Нагадування потрібні застосункам Вулика, які з ними працюють."},
-    "motion": {"NSMotionUsageDescription": "Дані руху потрібні застосункам Вулика, які рахують активність."},
+    "camera": {"NSCameraUsageDescription": "Камера потрібна застосункам Pocket, які знімають фото чи відео."},
+    "microphone": {"NSMicrophoneUsageDescription": "Мікрофон потрібен застосункам Pocket, які записують звук."},
+    "photos": {"NSPhotoLibraryUsageDescription": "Доступ до фото потрібен застосункам Pocket, які працюють з твоїми зображеннями."},
+    "photosAdd": {"NSPhotoLibraryAddUsageDescription": "Pocket зберігає створені застосунками зображення у Фото."},
+    "location": {"NSLocationWhenInUseUsageDescription": "Геопозиція потрібна застосункам Pocket, які працюють з місцем, де ти є."},
+    "contacts": {"NSContactsUsageDescription": "Контакти потрібні застосункам Pocket, які працюють з людьми з твого списку."},
+    "calendar": {"NSCalendarsFullAccessUsageDescription": "Календар потрібен застосункам Pocket, які читають чи створюють події."},
+    "reminders": {"NSRemindersFullAccessUsageDescription": "Нагадування потрібні застосункам Pocket, які з ними працюють."},
+    "motion": {"NSMotionUsageDescription": "Дані руху потрібні застосункам Pocket, які рахують активність."},
     "health": {
-        "NSHealthShareUsageDescription": "Дані здоров'я потрібні застосункам Вулика, які їх аналізують.",
-        "NSHealthUpdateUsageDescription": "Застосунки Вулика записують дані в Здоров'я.",
+        "NSHealthShareUsageDescription": "Дані здоров'я потрібні застосункам Pocket, які їх аналізують.",
+        "NSHealthUpdateUsageDescription": "Застосунки Pocket записують дані в Здоров'я.",
     },
-    "speech": {"NSSpeechRecognitionUsageDescription": "Розпізнавання мовлення потрібне застосункам Вулика з голосовим вводом."},
-    "faceID": {"NSFaceIDUsageDescription": "Face ID захищає приватні дані в застосунках Вулика."},
-    "bluetooth": {"NSBluetoothAlwaysUsageDescription": "Bluetooth потрібен застосункам Вулика, які працюють з пристроями поруч."},
+    "speech": {"NSSpeechRecognitionUsageDescription": "Розпізнавання мовлення потрібне застосункам Pocket з голосовим вводом."},
+    "faceID": {"NSFaceIDUsageDescription": "Face ID захищає приватні дані в застосунках Pocket."},
+    "bluetooth": {"NSBluetoothAlwaysUsageDescription": "Bluetooth потрібен застосункам Pocket, які працюють з пристроями поруч."},
 }
 
 
 # ---------------------------------------------------------------- helpers
 
-class VulykError(Exception):
+class PocketError(Exception):
     pass
 
 
@@ -77,7 +77,7 @@ def run(cmd: list[str], cwd: Path | None = None, check: bool = True, capture: bo
     result = subprocess.run(cmd, cwd=cwd, text=True, capture_output=capture)
     if check and result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip() if capture else ""
-        raise VulykError(f"{' '.join(cmd)} failed ({result.returncode})\n{detail}")
+        raise PocketError(f"{' '.join(cmd)} failed ({result.returncode})\n{detail}")
     return (result.stdout or "").strip() if capture else ""
 
 
@@ -85,9 +85,9 @@ def load_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        raise VulykError(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path} not found")
+        raise PocketError(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path} not found")
     except json.JSONDecodeError as error:
-        raise VulykError(f"{path}: invalid JSON: {error}")
+        raise PocketError(f"{path}: invalid JSON: {error}")
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -117,14 +117,14 @@ def load_config() -> tuple[dict, list[dict], set[str]]:
     for app in apps:
         app_id = app.get("id", "")
         if not ID_PATTERN.match(app_id) or app_id in RESERVED_IDS:
-            raise VulykError(f"apps.json: invalid module id '{app_id}' (lowercase letters, digits, '-'; not {sorted(RESERVED_IDS)})")
+            raise PocketError(f"apps.json: invalid module id '{app_id}' (lowercase letters, digits, '-'; not {sorted(RESERVED_IDS)})")
         if app_id in seen:
-            raise VulykError(f"apps.json: duplicate module id '{app_id}'")
+            raise PocketError(f"apps.json: duplicate module id '{app_id}'")
         if not app.get("repo"):
-            raise VulykError(f"apps.json: module '{app_id}' has no repo")
+            raise PocketError(f"apps.json: module '{app_id}' has no repo")
         seen.add(app_id)
     if not kit.get("repo"):
-        raise VulykError("apps.json: kit.repo is missing")
+        raise PocketError("apps.json: kit.repo is missing")
     return kit, apps, local_ids
 
 
@@ -146,7 +146,7 @@ def sync_from_git(entry: dict, dest: Path) -> dict:
             target = candidate
             break
     if target is None:
-        raise VulykError(f"{repo}: ref '{ref}' not found")
+        raise PocketError(f"{repo}: ref '{ref}' not found")
     run(["git", "checkout", "--quiet", "--force", "--detach", target], cwd=dest)
     run(["git", "clean", "-fdxq"], cwd=dest)
     commit = run(["git", "rev-parse", "--short", "HEAD"], cwd=dest)
@@ -191,24 +191,24 @@ def sync_entry(entry: dict, dest: Path, use_local: bool) -> dict:
 
 
 def read_module_manifest(directory: Path, expected_id: str, contract: int) -> dict:
-    manifest = load_json(directory / "vulyk-module.json")
+    manifest = load_json(directory / "pocket-module.json")
     module_id = manifest.get("id")
     if module_id != expected_id:
-        raise VulykError(f"{directory.name}: vulyk-module.json id '{module_id}' != apps.json id '{expected_id}'")
+        raise PocketError(f"{directory.name}: pocket-module.json id '{module_id}' != apps.json id '{expected_id}'")
     if manifest.get("contract") != contract:
-        raise VulykError(
-            f"{directory.name}: written for contract {manifest.get('contract')}, vulyk-kit provides {contract}. "
+        raise PocketError(
+            f"{directory.name}: written for contract {manifest.get('contract')}, pocket-kit provides {contract}. "
             "Update the module (or pin an older kit ref in apps.json)."
         )
     for key in ("product", "entry"):
         if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", manifest.get(key, "")):
-            raise VulykError(f"{directory.name}: vulyk-module.json '{key}' must be a Swift identifier")
+            raise PocketError(f"{directory.name}: pocket-module.json '{key}' must be a Swift identifier")
     unknown = [p for p in manifest.get("permissions", []) if p not in PERMISSION_PLIST]
     if unknown:
-        raise VulykError(f"{directory.name}: unknown permissions {unknown}; allowed: {sorted(PERMISSION_PLIST)}")
+        raise PocketError(f"{directory.name}: unknown permissions {unknown}; allowed: {sorted(PERMISSION_PLIST)}")
     package = (directory / "Package.swift").read_text(encoding="utf-8")
     if f'"../{KIT_DIR_NAME}"' not in package:
-        warn(f"{directory.name}: Package.swift should depend on vulyk-kit via path \"../{KIT_DIR_NAME}\"")
+        warn(f"{directory.name}: Package.swift should depend on pocket-kit via path \"../{KIT_DIR_NAME}\"")
     return manifest
 
 
@@ -228,12 +228,12 @@ def cmd_sync(args: argparse.Namespace) -> None:
     for app in apps:
         directory = MODULES_DIR / repo_dir_name(app["repo"])
         if directory.name == KIT_DIR_NAME:
-            raise VulykError(f"{app['id']}: repository name '{KIT_DIR_NAME}' is reserved")
+            raise PocketError(f"{app['id']}: repository name '{KIT_DIR_NAME}' is reserved")
         info(f"{app['id']} → .modules/{directory.name}")
         source = sync_entry(app, directory, args.local or app["id"] in local_ids)
         manifest = read_module_manifest(directory, app["id"], contract)
         if manifest["product"] in products:
-            raise VulykError(f"product '{manifest['product']}' is used by both {products[manifest['product']]} and {app['id']}")
+            raise PocketError(f"product '{manifest['product']}' is used by both {products[manifest['product']]} and {app['id']}")
         products[manifest["product"]] = app["id"]
         modules.append({
             "id": app["id"],
@@ -263,7 +263,7 @@ def pull_hub() -> None:
     info("pull hub")
     try:
         run(["git", "pull", "--ff-only", "--quiet"], cwd=ROOT)
-    except VulykError as error:
+    except PocketError as error:
         warn(f"hub pull failed, continuing with the current version: {error}")
 
 
@@ -275,7 +275,7 @@ def swift_string(value: str) -> str:
 
 def cmd_generate(_: argparse.Namespace) -> None:
     if not LOCK_FILE.exists():
-        raise VulykError("no .modules/lock.json yet: run `make sync` (or `make weekly`) first")
+        raise PocketError("no .modules/lock.json yet: run `make sync` (or `make weekly`) first")
     lock = load_json(LOCK_FILE)
     modules = lock["modules"]
 
@@ -293,7 +293,7 @@ def cmd_generate(_: argparse.Namespace) -> None:
     }
     GENERATED_SPEC.parent.mkdir(parents=True, exist_ok=True)
     GENERATED_SPEC.write_text(
-        "# Generated by tools/vulyk.py generate from .modules/lock.json. Do not edit.\n"
+        "# Generated by tools/pocket.py generate from .modules/lock.json. Do not edit.\n"
         + json.dumps(spec, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -314,8 +314,8 @@ def cmd_generate(_: argparse.Namespace) -> None:
     build_date = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     GENERATED_SWIFT.parent.mkdir(parents=True, exist_ok=True)
     GENERATED_SWIFT.write_text(
-        "// Generated by tools/vulyk.py generate from .modules/lock.json. Do not edit: run `make project`.\n"
-        "import VulykKit\n"
+        "// Generated by tools/pocket.py generate from .modules/lock.json. Do not edit: run `make project`.\n"
+        "import PocketKit\n"
         f"{imports}\n"
         "enum GeneratedModules {\n"
         f"    static let buildDate = {swift_string(build_date)}\n"
@@ -343,7 +343,7 @@ def cmd_device(args: argparse.Namespace) -> None:
     run(["xcrun", "devicectl", "list", "devices", "--json-output", str(out), "--quiet"], check=False)
     try:
         devices = load_json(out).get("result", {}).get("devices", [])
-    except VulykError:
+    except PocketError:
         devices = []
     candidates = []
     for device in devices:
@@ -359,14 +359,14 @@ def cmd_device(args: argparse.Namespace) -> None:
     if wanted:
         candidates = [c for c in candidates if wanted in (c[0], c[1], c[2])]
     if not candidates:
-        raise VulykError(
+        raise PocketError(
             f"no connected iPhone{f' named {wanted!r}' if wanted else ''}. "
             "Connect it by cable (or the same Wi-Fi), unlock it, then retry. "
             "Set DEVICE in Config/Local.mk if several are connected."
         )
     if len(candidates) > 1:
         names = ", ".join(c[0] for c in candidates)
-        raise VulykError(f"several iPhones available ({names}); set DEVICE=\"<name>\" in Config/Local.mk")
+        raise PocketError(f"several iPhones available ({names}); set DEVICE=\"<name>\" in Config/Local.mk")
     print(candidates[0][1])
 
 
@@ -375,7 +375,7 @@ def cmd_device(args: argparse.Namespace) -> None:
 def profile_of(app: Path) -> dict:
     profile = app / "embedded.mobileprovision"
     if not profile.exists():
-        raise VulykError(f"{profile} not found: build for a device first")
+        raise PocketError(f"{profile} not found: build for a device first")
     xml = run(["security", "cms", "-D", "-i", str(profile)])
     return plistlib.loads(xml.encode())
 
@@ -407,19 +407,19 @@ def remaining_days() -> tuple[float, dt.datetime] | None:
 def cmd_check_signing(args: argparse.Namespace) -> None:
     state = remaining_days()
     if state is None:
-        print("Vulyk has not been installed from this Mac yet (build/last-install.json missing).")
+        print("Pocket has not been installed from this Mac yet (build/last-install.json missing).")
         return
     days, expires = state
     if days <= 0:
-        message = f"Підпис Вулика сплив {expires:%d.%m %H:%M}. Під'єднай iPhone і виконай make weekly."
+        message = f"Підпис Pocket сплив {expires:%d.%m %H:%M}. Під'єднай iPhone і виконай make weekly."
     elif days <= args.days:
-        message = f"Підпис Вулика спливає {expires:%d.%m о %H:%M}. Під'єднай iPhone і виконай make weekly."
+        message = f"Підпис Pocket спливає {expires:%d.%m о %H:%M}. Під'єднай iPhone і виконай make weekly."
     else:
         print(f"Signing OK: {days:.1f} days left (until {expires:%Y-%m-%d %H:%M}).")
         return
     print(message)
     if args.notify:
-        script = f'display notification {json.dumps(message, ensure_ascii=False)} with title "Вулик" sound name "Glass"'
+        script = f'display notification {json.dumps(message, ensure_ascii=False)} with title "Pocket" sound name "Glass"'
         run(["osascript", "-e", script], check=False)
 
 
@@ -478,16 +478,16 @@ def camel_case(identifier: str) -> str:
 def cmd_new_module(args: argparse.Namespace) -> None:
     module_id = args.id
     if not ID_PATTERN.match(module_id) or module_id in RESERVED_IDS:
-        raise VulykError(f"invalid id '{module_id}': lowercase letters, digits and '-', 2–31 chars")
+        raise PocketError(f"invalid id '{module_id}': lowercase letters, digits and '-', 2–31 chars")
     product = args.product or f"{camel_case(module_id)}App"
-    repo_name = args.repo_name or f"vulyk-{module_id}"
+    repo_name = args.repo_name or f"pocket-{module_id}"
     target = (ROOT / (args.dir or f"../{repo_name}")).resolve()
     if target.exists():
-        raise VulykError(f"{target} already exists")
+        raise PocketError(f"{target} already exists")
 
     config = load_json(APPS_FILE)
     if any(app["id"] == module_id for app in config.get("apps", [])):
-        raise VulykError(f"apps.json already has a module '{module_id}'")
+        raise PocketError(f"apps.json already has a module '{module_id}'")
     owner_url = config["kit"]["repo"].rsplit("/", 1)[0]
     repo_url = f"{owner_url}/{repo_name}.git"
 
@@ -517,7 +517,7 @@ def cmd_new_module(args: argparse.Namespace) -> None:
 
     run(["git", "init", "--quiet", "-b", "main"], cwd=target)
     run(["git", "add", "-A"], cwd=target)
-    run(["git", "commit", "--quiet", "-m", f"Create {product} module from the Vulyk template"], cwd=target)
+    run(["git", "commit", "--quiet", "-m", f"Create {product} module from the Pocket template"], cwd=target)
 
     if args.github:
         slug = "/".join(repo_url.removesuffix(".git").rsplit("/", 2)[-2:])
@@ -538,7 +538,7 @@ def cmd_new_module(args: argparse.Namespace) -> None:
 # ---------------------------------------------------------------- main
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="vulyk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="pocket", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("sync", help="fetch the kit and all modules into .modules/")
@@ -553,7 +553,7 @@ def main() -> None:
     p.set_defaults(func=cmd_device)
 
     p = sub.add_parser("signing", help="record the signing expiry of a built app")
-    p.add_argument("app", help="path to Vulyk.app")
+    p.add_argument("app", help="path to Pocket.app")
     p.add_argument("--device", default="")
     p.set_defaults(func=cmd_signing)
 
@@ -572,7 +572,7 @@ def main() -> None:
     p.add_argument("--id", required=True, help="module id, e.g. habits")
     p.add_argument("--name", help="display name (Ukrainian)")
     p.add_argument("--product", help="Swift module name (default: <Id>App)")
-    p.add_argument("--repo-name", help="repository name (default: vulyk-<id>)")
+    p.add_argument("--repo-name", help="repository name (default: pocket-<id>)")
     p.add_argument("--dir", help="where to create it (default: ../<repo-name>)")
     p.add_argument("--github", action="store_true", help="create a private GitHub repo and push")
     p.add_argument("--no-register", action="store_true", help="do not add it to apps.json")
@@ -581,7 +581,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         args.func(args)
-    except VulykError as error:
+    except PocketError as error:
         warn(str(error))
         sys.exit(1)
 

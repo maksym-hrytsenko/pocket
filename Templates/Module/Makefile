@@ -1,5 +1,5 @@
 # Module tests run on the iOS Simulator (modules are iOS-only).
-# Needs ../vulyk-kit next to this repository.
+# Needs ../pocket-kit next to this repository.
 SIM ?= iPhone 17
 .PHONY: test
 
