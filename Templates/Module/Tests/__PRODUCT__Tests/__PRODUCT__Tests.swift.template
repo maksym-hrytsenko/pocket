@@ -1,0 +1,12 @@
+import Testing
+import VulykKit
+@testable import __PRODUCT__
+
+@MainActor
+@Suite struct __PRODUCT__Tests {
+    @Test func manifestIsLocalized() {
+        let manifest = __PRODUCT__Module.manifest
+        #expect(!manifest.name.isEmpty)
+        #expect(manifest.name != "__MODULE_ID__.name")
+    }
+}

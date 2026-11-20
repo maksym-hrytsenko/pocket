@@ -1,0 +1,7 @@
+{
+  "id": "__MODULE_ID__",
+  "contract": 1,
+  "product": "__PRODUCT__",
+  "entry": "__PRODUCT__Module",
+  "permissions": []
+}

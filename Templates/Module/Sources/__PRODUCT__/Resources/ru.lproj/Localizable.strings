@@ -1,0 +1,5 @@
+/* __DISPLAY_NAME__: Russian. Keys start with the module id; keep them identical in uk/ru/en. */
+"__MODULE_ID__.name" = "__DISPLAY_NAME__";
+"__MODULE_ID__.summary" = "Новое приложение Вулика";
+"__MODULE_ID__.empty.title" = "Здесь будет __DISPLAY_NAME__";
+"__MODULE_ID__.empty.message" = "Модуль подключён к Вулику. Начни с __PRODUCT__RootView.swift.";

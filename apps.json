@@ -1,0 +1,15 @@
+{
+  "kit": {
+    "repo": "https://github.com/maksym-hrytsenko/vulyk-kit.git",
+    "ref": "main",
+    "localPath": "../vulyk-kit"
+  },
+  "apps": [
+    {
+      "id": "demo",
+      "repo": "https://github.com/maksym-hrytsenko/vulyk-demo.git",
+      "ref": "main",
+      "localPath": "../vulyk-demo"
+    }
+  ]
+}
