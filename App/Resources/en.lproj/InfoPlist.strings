@@ -1,0 +1,17 @@
+/* Vulyk hub: InfoPlist (en). Keep keys identical in uk/ru/en. */
+
+"CFBundleDisplayName" = "Vulyk";
+"NSCameraUsageDescription" = "Camera is used by Vulyk apps that take photos or videos.";
+"NSMicrophoneUsageDescription" = "Microphone is used by Vulyk apps that record audio.";
+"NSPhotoLibraryUsageDescription" = "Photo access is used by Vulyk apps that work with your images.";
+"NSPhotoLibraryAddUsageDescription" = "Vulyk saves images created by its apps to Photos.";
+"NSLocationWhenInUseUsageDescription" = "Location is used by Vulyk apps that depend on where you are.";
+"NSContactsUsageDescription" = "Contacts are used by Vulyk apps that work with people you know.";
+"NSCalendarsFullAccessUsageDescription" = "Calendar is used by Vulyk apps that read or create events.";
+"NSRemindersFullAccessUsageDescription" = "Reminders are used by Vulyk apps that work with them.";
+"NSMotionUsageDescription" = "Motion data is used by Vulyk apps that track activity.";
+"NSHealthShareUsageDescription" = "Health data is used by Vulyk apps that analyse it.";
+"NSHealthUpdateUsageDescription" = "Vulyk apps write data to Health.";
+"NSSpeechRecognitionUsageDescription" = "Speech recognition is used by Vulyk apps with voice input.";
+"NSFaceIDUsageDescription" = "Face ID protects private data in Vulyk apps.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth is used by Vulyk apps that talk to nearby devices.";

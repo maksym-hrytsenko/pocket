@@ -1,0 +1,3 @@
+# Copy to Config/Local.mk (git-ignored). Name or UDID of your iPhone;
+# may stay empty when exactly one iPhone is connected.
+DEVICE = iPhone

@@ -1,0 +1,11 @@
+// Shared build settings. Personal values (team, bundle prefix) go to Config/Local.xcconfig (git-ignored).
+BUNDLE_ID_PREFIX = com.example
+PRODUCT_BUNDLE_IDENTIFIER = $(BUNDLE_ID_PREFIX).vulyk
+PRODUCT_NAME = Vulyk
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+MARKETING_VERSION = 0.1.0
+// Overridden by `make device` with the build timestamp (yyyymmddHHMM).
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"

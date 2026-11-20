@@ -1,0 +1,17 @@
+/* Vulyk hub: InfoPlist (uk). Keep keys identical in uk/ru/en. */
+
+"CFBundleDisplayName" = "Вулик";
+"NSCameraUsageDescription" = "Камера потрібна застосункам Вулика, які знімають фото чи відео.";
+"NSMicrophoneUsageDescription" = "Мікрофон потрібен застосункам Вулика, які записують звук.";
+"NSPhotoLibraryUsageDescription" = "Доступ до фото потрібен застосункам Вулика, які працюють з твоїми зображеннями.";
+"NSPhotoLibraryAddUsageDescription" = "Вулик зберігає створені застосунками зображення у Фото.";
+"NSLocationWhenInUseUsageDescription" = "Геопозиція потрібна застосункам Вулика, які працюють з місцем, де ти є.";
+"NSContactsUsageDescription" = "Контакти потрібні застосункам Вулика, які працюють з людьми з твого списку.";
+"NSCalendarsFullAccessUsageDescription" = "Календар потрібен застосункам Вулика, які читають чи створюють події.";
+"NSRemindersFullAccessUsageDescription" = "Нагадування потрібні застосункам Вулика, які з ними працюють.";
+"NSMotionUsageDescription" = "Дані руху потрібні застосункам Вулика, які рахують активність.";
+"NSHealthShareUsageDescription" = "Дані здоров'я потрібні застосункам Вулика, які їх аналізують.";
+"NSHealthUpdateUsageDescription" = "Застосунки Вулика записують дані в Здоров'я.";
+"NSSpeechRecognitionUsageDescription" = "Розпізнавання мовлення потрібне застосункам Вулика з голосовим вводом.";
+"NSFaceIDUsageDescription" = "Face ID захищає приватні дані в застосунках Вулика.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth потрібен застосункам Вулика, які працюють з пристроями поруч.";
