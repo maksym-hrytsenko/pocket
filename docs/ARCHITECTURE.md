@@ -83,6 +83,7 @@ public protocol HubModule {
     associatedtype RootView: View
     static var manifest: ModuleManifest { get }
     @ViewBuilder static func makeRootView(context: ModuleContext) -> RootView
+    static func didLaunch(context: ModuleContext) // необов'язково: раз на запуск, до відкриття модуля
 }
 
 public struct ModuleManifest {
@@ -96,6 +97,7 @@ public struct ModuleManifest {
 
 - **`.hubNavigation`**: хаб показує кореневий екран модуля у своєму `NavigationStack` із кнопкою «назад» і кнопкою налаштувань модуля. Модуль користується `NavigationLink` / `navigationDestination`, але власного `NavigationStack` не створює.
 - **`.fullScreen`**: модуль займає весь екран (власні вкладки чи навігація) і сам викликає `context.exitToHub()`.
+- **`didLaunch(context:)`** (типово порожній): хаб викликає його для кожного модуля під час кожного запуску, зокрема фонового (кнопка сповіщення, фонове оновлення). Тут реєструють `onRefresh` і `onNotificationTap`, які мають працювати без екрана модуля. Має бути швидким.
 
 ### `ModuleContext`: що хаб дає модулю
 
@@ -105,7 +107,10 @@ public struct ModuleManifest {
 | `defaults` | Окремий `UserDefaults(suiteName: "pocket.module.<id>")`. Використання: `@AppStorage("key", store: context.defaults)`. Тут же лежать значення налаштувань з маніфесту (типові значення реєструє хаб) |
 | `storageDirectory` | `Application Support/Modules/<id>/` для файлів і баз даних (`ensureStorageDirectory()` створює теку) |
 | `notifier` | `ModuleNotifier`: ідентифікатори автоматично отримують префікс `<id>.`, у сповіщення додається мітка модуля, `cancelAll()` прибирає лише свої |
-| `onNotificationTap { payload in }` | Обробник тапу по своєму сповіщенню (`userInfo` зі `schedule`). Тап під час холодного старту буферизується |
+| `onNotificationTap { payload in }` | Обробник відповіді на своє сповіщення (`userInfo` зі `schedule`). Звичайний тап спершу відкриває модуль; кнопка дії (`payload[ModuleNotifier.actionKey]`) обробляється без переходу. Відповіді до встановлення обробника (холодний старт) буферизуються |
+| `notifier.setCategories([...])` | Кнопки під сповіщеннями (`NotificationCategory` / `NotificationAction`, `opensApp` — чи відкривати застосунок). Категорії в iOS спільні на весь застосунок, kit об'єднує набори всіх модулів; у `schedule(category:)` передається id категорії |
+| `notifier.delivered()`, `removeDelivered(ids:)` | Свої сповіщення, що ще висять у Центрі сповіщень |
+| `onRefresh { }` | Робота без відкритого екрана (наприклад, доплановування ковзного вікна сповіщень). Хаб викликає її щоразу, коли Pocket стає активним, і під час фонового оновлення iOS (`BGAppRefreshTask` хабу, коли iOS вирішить) |
 | `exitToHub()`, `showSettings()` | Навігація, яку надає хаб |
 | `ModuleContext.preview()` | Контекст для `#Preview` і тестів |
 

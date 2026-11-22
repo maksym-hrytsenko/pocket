@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftUI
 import UserNotifications
 import PocketKit
@@ -17,8 +18,16 @@ struct PocketApp: App {
                 .task { model.restoreLastModuleIfNeeded() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                Task { await signing.refresh() }
+            switch phase {
+            case .active:
+                Task {
+                    await signing.refresh()
+                    await model.refreshModules()
+                }
+            case .background:
+                BackgroundRefresh.schedule()
+            default:
+                break
             }
         }
     }
@@ -32,6 +41,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        MainActor.assumeIsolated {
+            HubModel.shared.launchModulesIfNeeded()
+        }
+        BackgroundRefresh.register()
         return true
     }
 
@@ -46,14 +59,45 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        var payload: [String: String] = [:]
-        for (key, value) in response.notification.request.content.userInfo {
-            if let key = key as? String, let value = value as? String {
-                payload[key] = value
+        let payload = ModuleNotifier.stringPayload(response.notification.request.content.userInfo)
+        let actionID: String?
+        switch response.actionIdentifier {
+        case UNNotificationDefaultActionIdentifier: actionID = nil
+        case UNNotificationDismissActionIdentifier: return
+        default: actionID = response.actionIdentifier
+        }
+        await MainActor.run {
+            HubModel.shared.handleNotificationResponse(payload, actionID: actionID)
+        }
+    }
+}
+
+/// One opportunistic background refresh task for the whole hub; it runs every
+/// module's `onRefresh` handler. iOS decides when (and whether) it runs.
+enum BackgroundRefresh {
+    static var identifier: String { (Bundle.main.bundleIdentifier ?? "pocket") + ".refresh" }
+
+    /// Must be called before the app finishes launching.
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
+            schedule()
+            let handle = TaskHandle(task: task)
+            let work = Task { @MainActor in
+                await HubModel.shared.refreshModules()
+                handle.task.setTaskCompleted(success: true)
             }
+            task.expirationHandler = { work.cancel() }
         }
-        await MainActor.run { [payload] in
-            HubModel.shared.handleNotificationTap(payload)
-        }
+    }
+
+    /// BGTask is not Sendable; it is only touched on the main queue (see `using: .main`).
+    private struct TaskHandle: @unchecked Sendable {
+        let task: BGTask
+    }
+
+    static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: identifier)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 30 * 60)
+        try? BGTaskScheduler.shared.submit(request)
     }
 }

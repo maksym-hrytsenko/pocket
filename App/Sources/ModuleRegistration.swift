@@ -22,6 +22,7 @@ struct ModuleRegistration: Identifiable {
     let source: ModuleSource
     private let manifestProvider: @MainActor () -> ModuleManifest
     private let rootViewBuilder: @MainActor (ModuleContext) -> AnyView
+    private let launchHandler: @MainActor (ModuleContext) -> Void
 
     init<Module: HubModule>(_ module: Module.Type, id: String, permissions: [ModulePermission], source: ModuleSource) {
         self.id = id
@@ -29,12 +30,17 @@ struct ModuleRegistration: Identifiable {
         self.source = source
         self.manifestProvider = { Module.manifest }
         self.rootViewBuilder = { AnyView(Module.makeRootView(context: $0)) }
+        self.launchHandler = { Module.didLaunch(context: $0) }
     }
 
     var manifest: ModuleManifest { manifestProvider() }
 
     func makeRootView(context: ModuleContext) -> AnyView {
         rootViewBuilder(context)
+    }
+
+    func didLaunch(context: ModuleContext) {
+        launchHandler(context)
     }
 }
 

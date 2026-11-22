@@ -33,6 +33,7 @@ final class HubModel {
     @ObservationIgnored private let hubDefaults: UserDefaults
     @ObservationIgnored private var contexts: [String: ModuleContext] = [:]
     @ObservationIgnored private var didRestoreLastModule = false
+    @ObservationIgnored private var didLaunchModules = false
 
     init(modules: [ModuleRegistration], hubDefaults: UserDefaults = .standard) {
         self.modules = modules
@@ -111,14 +112,39 @@ final class HubModel {
         open(id)
     }
 
-    /// Routes a tapped notification to its module (see `ModuleNotifier.moduleKey`).
-    func handleNotificationTap(_ payload: [String: String]) {
+    /// Routes a notification response to its module (see `ModuleNotifier.moduleKey`).
+    /// A plain tap opens the module; an action button is handled without navigation.
+    func handleNotificationResponse(_ payload: [String: String], actionID: String?) {
         guard let id = payload[ModuleNotifier.moduleKey], module(id) != nil else { return }
-        didRestoreLastModule = true
-        open(id)
         var modulePayload = payload
         modulePayload[ModuleNotifier.moduleKey] = nil
+        if let actionID {
+            guard let localAction = context(for: id).notifier.localID(from: actionID) else { return }
+            modulePayload[ModuleNotifier.actionKey] = localAction
+        } else {
+            didRestoreLastModule = true
+            open(id)
+        }
         context(for: id).deliverNotificationTap(modulePayload)
+    }
+
+    // MARK: Lifecycle
+
+    /// Gives every module its once-per-launch `didLaunch` call.
+    func launchModulesIfNeeded() {
+        guard !didLaunchModules else { return }
+        didLaunchModules = true
+        for registration in modules {
+            registration.didLaunch(context: context(for: registration.id))
+        }
+    }
+
+    /// Runs every module's `onRefresh` handler (app became active, background refresh).
+    func refreshModules() async {
+        launchModulesIfNeeded()
+        for registration in modules {
+            await context(for: registration.id).performRefresh()
+        }
     }
 
     /// Clears a module's preferences and re-applies its declared defaults.
