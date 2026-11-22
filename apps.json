@@ -28,10 +28,10 @@
       "localPath": "../pocket-puzzle"
     },
     {
-      "id": "margin",
-      "repo": "https://github.com/maksym-hrytsenko/pocket-margin.git",
+      "id": "lexi-reader",
+      "repo": "https://github.com/maksym-hrytsenko/pocket-lexi-reader.git",
       "ref": "main",
-      "localPath": "../pocket-margin"
+      "localPath": "../pocket-lexi-reader"
     }
   ]
 }
