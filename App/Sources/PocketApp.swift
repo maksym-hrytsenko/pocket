@@ -16,6 +16,7 @@ struct PocketApp: App {
                 .environment(model)
                 .environment(signing)
                 .task { model.restoreLastModuleIfNeeded() }
+                .onOpenURL { model.handleOpenedFile($0) }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

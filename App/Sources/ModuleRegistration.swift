@@ -19,14 +19,23 @@ struct ModuleSource: Sendable {
 struct ModuleRegistration: Identifiable {
     let id: String
     let permissions: [ModulePermission]
+    /// Extensions of files this module opens (from `documentTypes` in pocket-module.json).
+    let fileExtensions: [String]
     let source: ModuleSource
     private let manifestProvider: @MainActor () -> ModuleManifest
     private let rootViewBuilder: @MainActor (ModuleContext) -> AnyView
     private let launchHandler: @MainActor (ModuleContext) -> Void
 
-    init<Module: HubModule>(_ module: Module.Type, id: String, permissions: [ModulePermission], source: ModuleSource) {
+    init<Module: HubModule>(
+        _ module: Module.Type,
+        id: String,
+        permissions: [ModulePermission],
+        fileExtensions: [String] = [],
+        source: ModuleSource
+    ) {
         self.id = id
         self.permissions = permissions
+        self.fileExtensions = fileExtensions
         self.source = source
         self.manifestProvider = { Module.manifest }
         self.rootViewBuilder = { AnyView(Module.makeRootView(context: $0)) }

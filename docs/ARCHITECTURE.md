@@ -74,6 +74,7 @@ Pocket (хаб) ──▶ кожен модуль ──▶ pocket-kit
 | `product` | Назва library-продукту (і Swift-модуля) пакета |
 | `entry` | Тип, що реалізує `HubModule` |
 | `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
+| `documentTypes` | Необов'язково: файли, які модуль відкриває (`[{"identifier": "com.example.archive", "name": "…", "extensions": ["ext"]}]`). Хаб оголошує типи у своєму Info.plist (`CFBundleDocumentTypes`, `UTExportedTypeDeclarations`), а відкритий у Pocket файл (AirDrop, «Файли», «Відкрити в…») передає модулю за розширенням через `context.onOpenFile`. Одне розширення може належати лише одному модулю |
 
 ### `HubModule` (pocket-kit)
 
@@ -111,6 +112,7 @@ public struct ModuleManifest {
 | `notifier.setCategories([...])` | Кнопки під сповіщеннями (`NotificationCategory` / `NotificationAction`, `opensApp` — чи відкривати застосунок). Категорії в iOS спільні на весь застосунок, kit об'єднує набори всіх модулів; у `schedule(category:)` передається id категорії |
 | `notifier.delivered()`, `removeDelivered(ids:)` | Свої сповіщення, що ще висять у Центрі сповіщень |
 | `onRefresh { }` | Робота без відкритого екрана (наприклад, доплановування ковзного вікна сповіщень). Хаб викликає її щоразу, коли Pocket стає активним, і під час фонового оновлення iOS (`BGAppRefreshTask` хабу, коли iOS вирішить) |
+| `onOpenFile { url in }` | Файл із розширенням із `documentTypes`, відкритий у Pocket. Хаб спершу відкриває модуль; файли до встановлення обробника буферизуються |
 | `exitToHub()`, `showSettings()` | Навігація, яку надає хаб |
 | `ModuleContext.preview()` | Контекст для `#Preview` і тестів |
 

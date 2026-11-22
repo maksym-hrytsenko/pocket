@@ -116,6 +116,14 @@ final class HubModel {
     func restoreLastModuleIfNeeded() {
         guard !didRestoreLastModule else { return }
         didRestoreLastModule = true
+        #if DEBUG
+        // Development/screenshots: `-openModule <id>` opens a module right after launch.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-openModule"), index + 1 < arguments.count {
+            open(arguments[index + 1])
+            return
+        }
+        #endif
         guard reopenLastModule, path.isEmpty, fullScreenModule == nil,
               let id = hubDefaults.string(forKey: Keys.lastModule) else { return }
         open(id)
@@ -135,6 +143,15 @@ final class HubModel {
             open(id)
         }
         context(for: id).deliverNotificationTap(modulePayload)
+    }
+
+    /// Opens the module that declared the file's extension and hands it the file.
+    func handleOpenedFile(_ url: URL) {
+        let ext = url.pathExtension.lowercased()
+        guard let registration = modules.first(where: { $0.fileExtensions.contains(ext) }) else { return }
+        didRestoreLastModule = true
+        open(registration.id)
+        context(for: registration.id).deliverOpenFile(url)
     }
 
     // MARK: Lifecycle

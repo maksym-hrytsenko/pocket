@@ -203,6 +203,11 @@ def read_module_manifest(directory: Path, expected_id: str, contract: int) -> di
     for key in ("product", "entry"):
         if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", manifest.get(key, "")):
             raise PocketError(f"{directory.name}: pocket-module.json '{key}' must be a Swift identifier")
+    for doc in manifest.get("documentTypes", []):
+        if not (isinstance(doc, dict) and doc.get("identifier") and doc.get("name") and doc.get("extensions")):
+            raise PocketError(f"{directory.name}: each documentTypes entry needs identifier, name and extensions")
+        if not all(re.match(r"^[a-z0-9]+$", e) for e in doc["extensions"]):
+            raise PocketError(f"{directory.name}: document extensions must be lowercase letters/digits without a dot")
     unknown = [p for p in manifest.get("permissions", []) if p not in PERMISSION_PLIST]
     if unknown:
         raise PocketError(f"{directory.name}: unknown permissions {unknown}; allowed: {sorted(PERMISSION_PLIST)}")
@@ -241,6 +246,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
             "product": manifest["product"],
             "entry": manifest["entry"],
             "permissions": manifest.get("permissions", []),
+            "documentTypes": manifest.get("documentTypes", []),
             **source,
         })
 
@@ -279,10 +285,37 @@ def cmd_generate(_: argparse.Namespace) -> None:
     lock = load_json(LOCK_FILE)
     modules = lock["modules"]
 
-    plist: dict[str, str] = {}
+    plist: dict = {}
     for module in modules:
         for permission in module["permissions"]:
             plist.update(PERMISSION_PLIST[permission])
+
+    # Files a module opens (e.g. shared archives): the hub declares the types and
+    # routes opened files to the module by extension (ModuleContext.onOpenFile).
+    seen_extensions: dict[str, str] = {}
+    document_types, exported_types = [], []
+    for module in modules:
+        for doc in module.get("documentTypes", []):
+            for extension in doc["extensions"]:
+                if extension in seen_extensions:
+                    raise PocketError(f".{extension} is claimed by both {seen_extensions[extension]} and {module['id']}")
+                seen_extensions[extension] = module["id"]
+            document_types.append({
+                "CFBundleTypeName": doc["name"],
+                "CFBundleTypeRole": "Editor",
+                "LSHandlerRank": "Owner",
+                "LSItemContentTypes": [doc["identifier"]],
+            })
+            exported_types.append({
+                "UTTypeIdentifier": doc["identifier"],
+                "UTTypeDescription": doc["name"],
+                "UTTypeConformsTo": ["public.data"],
+                "UTTypeTagSpecification": {"public.filename-extension": doc["extensions"]},
+            })
+    if document_types:
+        plist["CFBundleDocumentTypes"] = document_types
+        plist["UTExportedTypeDeclarations"] = exported_types
+        plist["LSSupportsOpeningDocumentsInPlace"] = False
 
     spec = {
         "packages": {m["directory"]: {"path": f".modules/{m['directory']}"} for m in modules},
@@ -306,6 +339,7 @@ def cmd_generate(_: argparse.Namespace) -> None:
         f"                {m['product']}.{m['entry']}.self,\n"
         f"                id: {swift_string(m['id'])},\n"
         f"                permissions: [{', '.join('.' + p for p in m['permissions'])}],\n"
+        f"                fileExtensions: [{', '.join(swift_string(e) for d in m.get('documentTypes', []) for e in d['extensions'])}],\n"
         f"                source: ModuleSource(repo: {swift_string(m['repo'])}, ref: {swift_string(m['ref'])}, "
         f"commit: {swift_string(m['commit'])}, date: {swift_string(m['date'])})\n"
         "            ),\n"

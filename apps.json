@@ -16,6 +16,18 @@
       "repo": "https://github.com/maksym-hrytsenko/pocket-twenty.git",
       "ref": "main",
       "localPath": "../pocket-twenty"
+    },
+    {
+      "id": "puzzle",
+      "repo": "https://github.com/maksym-hrytsenko/pocket-puzzle.git",
+      "ref": "main",
+      "localPath": "../pocket-puzzle"
+    },
+    {
+      "id": "margin",
+      "repo": "https://github.com/maksym-hrytsenko/pocket-margin.git",
+      "ref": "main",
+      "localPath": "../pocket-margin"
     }
   ]
 }
