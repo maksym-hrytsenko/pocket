@@ -55,6 +55,15 @@ final class HubModel {
         modules.first { $0.id == id }
     }
 
+    /// Drag-and-drop reorder: puts `id` where `target` is.
+    func move(_ id: String, before target: String) {
+        var ids = orderedModules.map(\.id)
+        guard id != target, let from = ids.firstIndex(of: id), let to = ids.firstIndex(of: target) else { return }
+        ids.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+        order = ids
+        hubDefaults.set(ids, forKey: Keys.order)
+    }
+
     func move(from source: IndexSet, to destination: Int) {
         var ids = orderedModules.map(\.id)
         ids.move(fromOffsets: source, toOffset: destination)

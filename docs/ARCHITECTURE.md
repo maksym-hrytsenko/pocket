@@ -89,7 +89,7 @@ public protocol HubModule {
 public struct ModuleManifest {
     var name: String                    // локалізована назва
     var summary: String                 // один рядок опису
-    var icon: ModuleIcon                // SF Symbol + колір
+    var icon: ModuleIcon                // картинка з бандла модуля (колишня іконка) або SF Symbol + колір
     var presentation: ModulePresentation // .hubNavigation (типово) або .fullScreen
     var settings: [ModuleSetting]       // .toggle / .stepper / .choice / .text
 }
