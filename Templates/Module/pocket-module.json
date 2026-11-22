@@ -3,5 +3,6 @@
   "contract": 1,
   "product": "__PRODUCT__",
   "entry": "__PRODUCT__Module",
-  "permissions": []
+  "permissions": [],
+  "icon": { "symbol": "sparkles", "color": "#5856D6" }
 }

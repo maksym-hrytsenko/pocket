@@ -10,6 +10,7 @@ Standard library only. Normally called through the Makefile:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import datetime as dt
 import json
 import os
@@ -27,6 +28,12 @@ MODULES_DIR = ROOT / ".modules"
 LOCK_FILE = MODULES_DIR / "lock.json"
 GENERATED_SPEC = ROOT / "Generated" / "modules.yml"
 GENERATED_SWIFT = ROOT / "App" / "Generated" / "ModuleRegistry.swift"
+# The hub app icon is generated from the embedded modules' icons (see cmd_icon).
+GENERATED_ICONS = ROOT / "Generated" / "Icon.xcassets"
+ICON_SCRIPT = ROOT / "tools" / "make-icon.swift"
+HUB_ICON_DEFAULT_MAX = 9
+# Icon of a module that declares none in pocket-module.json (same as the module template).
+DEFAULT_MODULE_ICON = {"symbol": "sparkles", "color": "#5856D6"}
 LAST_INSTALL = ROOT / "build" / "last-install.json"
 TEMPLATE_DIR = ROOT / "Templates" / "Module"
 
@@ -208,6 +215,14 @@ def read_module_manifest(directory: Path, expected_id: str, contract: int) -> di
             raise PocketError(f"{directory.name}: each documentTypes entry needs identifier, name and extensions")
         if not all(re.match(r"^[a-z0-9]+$", e) for e in doc["extensions"]):
             raise PocketError(f"{directory.name}: document extensions must be lowercase letters/digits without a dot")
+    icon = manifest.get("icon")
+    if icon is not None:
+        if not isinstance(icon, dict) or not (("image" in icon) ^ ("symbol" in icon)):
+            raise PocketError(f'{directory.name}: "icon" must be {{"image": "<path>"}} or {{"symbol": "<SF Symbol>", "color": "#RRGGBB"}}')
+        if "image" in icon and not (directory / icon["image"]).is_file():
+            raise PocketError(f"{directory.name}: icon image {icon['image']} not found")
+        if "color" in icon and not re.match(r"^#[0-9A-Fa-f]{6}$", icon["color"]):
+            raise PocketError(f"{directory.name}: icon color must look like #RRGGBB")
     unknown = [p for p in manifest.get("permissions", []) if p not in PERMISSION_PLIST]
     if unknown:
         raise PocketError(f"{directory.name}: unknown permissions {unknown}; allowed: {sorted(PERMISSION_PLIST)}")
@@ -247,6 +262,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
             "entry": manifest["entry"],
             "permissions": manifest.get("permissions", []),
             "documentTypes": manifest.get("documentTypes", []),
+            "icon": manifest.get("icon"),
             **source,
         })
 
@@ -320,6 +336,7 @@ def cmd_generate(_: argparse.Namespace) -> None:
     spec = {
         "packages": {m["directory"]: {"path": f".modules/{m['directory']}"} for m in modules},
         "targets": {HUB_TARGET: {
+            "sources": [{"path": str(GENERATED_ICONS.relative_to(ROOT))}],
             "dependencies": [{"package": m["directory"], "product": m["product"]} for m in modules],
             "info": {"properties": plist},
         }},
@@ -366,6 +383,62 @@ def cmd_generate(_: argparse.Namespace) -> None:
         encoding="utf-8",
     )
     info(f"generated glue for {len(modules)} module(s): {', '.join(m['id'] for m in modules) or '—'}")
+    render_hub_icon(modules, force=False)
+
+
+# ---------------------------------------------------------------- hub icon
+
+def hub_icon_modules(modules: list[dict]) -> list[dict]:
+    """Modules shown on the hub icon: `hubIcon.order` first, then apps.json (connection)
+    order, at most `hubIcon.max`. With more apps than that the icon stops changing."""
+    config = load_json(APPS_FILE).get("hubIcon", {})
+    limit = int(config.get("max", HUB_ICON_DEFAULT_MAX))
+    if not 1 <= limit <= 9:
+        raise PocketError("apps.json: hubIcon.max must be between 1 and 9")
+    by_id = {m["id"]: m for m in modules}
+    order = [i for i in config.get("order", []) if i in by_id]
+    for unknown in set(config.get("order", [])) - set(by_id):
+        warn(f"apps.json: hubIcon.order mentions unknown module '{unknown}'")
+    ordered = [by_id[i] for i in order] + [m for m in modules if m["id"] not in order]
+    return ordered[:limit]
+
+
+def icon_tile(module: dict) -> str:
+    icon = module.get("icon") or DEFAULT_MODULE_ICON
+    if "image" in icon:
+        return f"image={MODULES_DIR / module['directory'] / icon['image']}"
+    return f"symbol={icon['symbol']},{icon.get('color', DEFAULT_MODULE_ICON['color'])}"
+
+
+def render_hub_icon(modules: list[dict], force: bool) -> None:
+    """Writes Generated/Icon.xcassets/AppIcon.appiconset: a folder-style icon with the
+    icons of the embedded modules. Skipped when nothing that affects it changed."""
+    tiles = [icon_tile(m) for m in hub_icon_modules(modules)]
+    digest = hashlib.sha256(ICON_SCRIPT.read_bytes())
+    for tile in tiles:
+        digest.update(tile.encode())
+        if tile.startswith("image="):
+            digest.update(Path(tile[len("image="):]).read_bytes())
+    iconset = GENERATED_ICONS / "AppIcon.appiconset"
+    stamp = iconset / ".inputs.sha256"
+    if not force and stamp.exists() and stamp.read_text() == digest.hexdigest() and (iconset / "AppIcon.png").exists():
+        return
+    iconset.mkdir(parents=True, exist_ok=True)
+    write_json(GENERATED_ICONS / "Contents.json", {"info": {"author": "xcode", "version": 1}})
+    # A single 1024 px image: Xcode derives every size iOS needs from it.
+    write_json(iconset / "Contents.json", {
+        "images": [{"filename": "AppIcon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
+        "info": {"author": "xcode", "version": 1},
+    })
+    run(["swift", str(ICON_SCRIPT), str(iconset / "AppIcon.png"), *tiles])
+    stamp.write_text(digest.hexdigest())
+    info(f"hub icon: {len(tiles)} app(s)")
+
+
+def cmd_icon(args: argparse.Namespace) -> None:
+    if not LOCK_FILE.exists():
+        raise PocketError("no .modules/lock.json yet: run `make sync` (or `make weekly`) first")
+    render_hub_icon(load_json(LOCK_FILE)["modules"], force=args.force)
 
 
 # ---------------------------------------------------------------- device
@@ -581,6 +654,10 @@ def main() -> None:
     p.set_defaults(func=cmd_sync)
 
     sub.add_parser("generate", help="write Generated/modules.yml and App/Generated/ModuleRegistry.swift").set_defaults(func=cmd_generate)
+
+    p = sub.add_parser("icon", help="render the hub app icon from the embedded modules' icons")
+    p.add_argument("--force", action="store_true", help="render even if nothing changed")
+    p.set_defaults(func=cmd_icon)
 
     p = sub.add_parser("device", help="print the UDID of the connected iPhone")
     p.add_argument("name", nargs="?", default="", help="device name, UDID or identifier")

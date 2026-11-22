@@ -31,6 +31,7 @@
 
 - `Pocket.xcodeproj` — з `project.yml` (`make project`). Налаштування проєкту — тільки в `project.yml` / `Config/*.xcconfig`.
 - `Generated/modules.yml`, `App/Generated/ModuleRegistry.swift` — з `.modules/lock.json` (`tools/pocket.py generate`).
+- Іконка хабу: `Generated/Icon.xcassets` — з іконок модулів (`tools/pocket.py icon`, `tools/make-icon.swift`). **Не малюй і не підміняй її вручну**: змінюй поле `icon` у `pocket-module.json` модуля, `hubIcon` в `apps.json` або сам скрипт.
 - Особисте: `Config/Local.xcconfig` (Team ID), `Config/Local.mk` (назва iPhone), `apps.local.json` (id модулів, які завжди брати з робочих копій: `{"local": ["demo"]}`).
 
 ## Команди

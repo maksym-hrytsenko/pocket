@@ -4,6 +4,10 @@
     "ref": "main",
     "localPath": "../pocket-kit"
   },
+  "hubIcon": {
+    "max": 9,
+    "order": []
+  },
   "apps": [
     {
       "id": "demo",

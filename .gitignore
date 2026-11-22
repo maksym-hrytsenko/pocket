@@ -22,3 +22,6 @@ App/Generated/
 Config/Local.xcconfig
 Config/Local.mk
 apps.local.json
+
+# Python
+__pycache__/

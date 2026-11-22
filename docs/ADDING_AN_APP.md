@@ -43,7 +43,7 @@ make local          # зібрати хаб з робочою копією но�
        ]
    )
    ```
-2. **`pocket-module.json`** у корені (опис полів — у [ARCHITECTURE.md](ARCHITECTURE.md#pocket-modulejson-корінь-репозиторію-модуля)).
+2. **`pocket-module.json`** у корені (опис полів — у [ARCHITECTURE.md](ARCHITECTURE.md#pocket-modulejson-корінь-репозиторію-модуля)). Поле `icon` — та сама іконка, що в `ModuleIcon` маніфесту: з неї хаб автоматично збирає свою іконку-папку.
 3. **Точка входу**: публічний тип, що реалізує `HubModule` (див. `pocket-demo/Sources/DemoApp/DemoAppModule.swift`).
 4. **Тексти**: `Sources/<Product>/Resources/{uk,ru,en}.lproj/Localizable.strings`, ключі з префіксом `<id>.`, використання через `String(localized: "...", bundle: .module)` / `Text("...", bundle: .module)`.
 5. **Реєстрація в хабі**: запис в `apps.json`:
@@ -51,7 +51,7 @@ make local          # зібрати хаб з робочою копією но�
    { "id": "<id>", "repo": "https://github.com/maksym-hrytsenko/pocket-<id>.git", "ref": "main", "localPath": "../pocket-<id>" }
    ```
    `ref` — гілка або тег. Щоб тимчасово вимкнути застосунок, додай `"enabled": false`.
-6. `make local` (робоча копія) або `make weekly` (з GitHub).
+6. `make local` (робоча копія) або `make weekly` (з GitHub). **Іконка хабу оновиться сама**: поки застосунків не більше 9, новий з'являється на ній; порядок і кількість — `hubIcon` в `apps.json`.
 
 ## Перенесення наявного застосунку (наприклад, 20·20·20)
 
@@ -59,8 +59,9 @@ make local          # зібрати хаб з робочою копією но�
 2. `UserDefaults.standard` → `context.defaults`; файли → `context.storageDirectory`; `UNUserNotificationCenter` → `context.notifier` (для обробки тапів — `context.onNotificationTap`).
 3. `NavigationStack` у корені прибери (або обери `presentation: .fullScreen` і додай кнопку `context.exitToHub()`).
 4. Ключі Info.plist (камера тощо) перетвори на `permissions` у `pocket-module.json`.
-5. Фонові задачі (`BGTaskScheduler`), розширення, віджети, App Intents поки не входять у контракт: див. [ROADMAP](ROADMAP.md).
-6. Перевір перед встановленням: дані старого окремого застосунку **не переносяться автоматично** (інший bundle ID). Якщо вони потрібні, спочатку експортуй їх.
+5. Колишню іконку застосунку поклади в ресурси модуля (наприклад, `Resources/Media.xcassets/<Product>Icon.imageset`) і вкажи її і в `ModuleIcon(image:bundle:…)`, і в полі `icon` у `pocket-module.json`.
+6. Фонове доплановування — `context.onRefresh` у `HubModule.didLaunch`; файли, що відкриваються в застосунку, — `documentTypes` + `context.onOpenFile`. Розширення, віджети, App Intents поки не входять у контракт: див. [ROADMAP](ROADMAP.md).
+7. Перевір перед встановленням: дані старого окремого застосунку **не переносяться автоматично** (інший bundle ID). Якщо вони потрібні, спочатку експортуй їх.
 
 ## Чек-лист
 
@@ -70,4 +71,5 @@ make local          # зібрати хаб з робочою копією но�
 - [ ] Тексти uk/ru/en з префіксом `<id>.`; кольори семантичні (тема системна)
 - [ ] Дані тільки в `context.defaults` / `context.storageDirectory`
 - [ ] Дозволи перелічені в `pocket-module.json`
+- [ ] Поле `icon` у `pocket-module.json` збігається з `ModuleIcon` у маніфесті
 - [ ] `make test` у репозиторії модуля і `make local` у хабі проходять

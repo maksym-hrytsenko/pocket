@@ -73,6 +73,7 @@ Pocket (хаб) ──▶ кожен модуль ──▶ pocket-kit
 | `contract` | Версія контракту, під яку написано модуль. Хаб не збере модуль з іншою версією, ніж у `pocket-kit` (`CONTRACT_VERSION`) |
 | `product` | Назва library-продукту (і Swift-модуля) пакета |
 | `entry` | Тип, що реалізує `HubModule` |
+| `icon` | Іконка застосунку для іконки хабу: `{"image": "<шлях до квадратного PNG у репозиторії>"}` (колишня іконка застосунку) або `{"symbol": "<SF Symbol>", "color": "#RRGGBB"}`. Має збігатися з `ModuleIcon` у маніфесті. Без поля — іконка шаблону (`sparkles`, індиго) |
 | `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
 | `documentTypes` | Необов'язково: файли, які модуль відкриває (`[{"identifier": "com.example.archive", "name": "…", "extensions": ["ext"]}]`). Хаб оголошує типи у своєму Info.plist (`CFBundleDocumentTypes`, `UTExportedTypeDeclarations`), а відкритий у Pocket файл (AirDrop, «Файли», «Відкрити в…») передає модулю за розширенням через `context.onOpenFile`. Одне розширення може належати лише одному модулю |
 
@@ -151,7 +152,19 @@ public struct ModuleManifest {
 - `Generated/modules.yml` — include для `project.yml` з `packages`, залежностями таргета `Pocket` і ключами Info.plist для дозволів;
 - `App/Generated/ModuleRegistry.swift` — реєстрацію модулів з інформацією про джерело. Її видно на телефоні: Налаштування модуля → «Про застосунок».
 
-Обидва файли не комітяться. `Pocket.xcodeproj` теж генерується (`make project`), тому налаштування проєкту змінюються лише в `project.yml` і `Config/*.xcconfig`.
+- `Generated/Icon.xcassets/AppIcon.appiconset` — іконка хабу (див. нижче).
+
+Усе це не комітиться. `Pocket.xcodeproj` теж генерується (`make project`), тому налаштування проєкту змінюються лише в `project.yml` і `Config/*.xcconfig`.
+
+## Іконка хабу
+
+Іконка Pocket — папка iOS з мініатюрами іконок підключених застосунків. Її не малюють і не редагують вручну:
+
+1. `generate` (тобто кожен `make project`, `weekly`, `local`, `build`) викликає `render_hub_icon` у `tools/pocket.py`; окремо — `make icon` (`tools/pocket.py icon --force`).
+2. Список: `hubIcon.order` з `apps.json`, потім решта застосунків у порядку підключення (`apps`), не більше `hubIcon.max` (типово 9). Тому понад 9 застосунків іконка не змінюється.
+3. Для кожного застосунку береться поле `icon` з його `pocket-module.json` (картинка з репозиторію або SF Symbol із кольором).
+4. `tools/make-icon.swift` (CoreGraphics, без сторонніх залежностей: `tools/pocket.py` лишається на stdlib) малює непрозорий PNG 1024×1024: 1 мініатюра — велика посередині, 2 — поруч, 3–9 — сітка 3 стовпці з рядками по центру й порожніми вільними клітинками.
+5. Результат — `Generated/Icon.xcassets/AppIcon.appiconset` (одне зображення 1024 px; решту розмірів Xcode виводить сам). Поруч лежить `.inputs.sha256`: якщо скрипт, список і картинки не змінилися, іконка не перемальовується.
 
 ## Підпис і нагадування
 

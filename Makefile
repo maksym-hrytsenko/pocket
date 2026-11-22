@@ -65,8 +65,9 @@ new-module:
 	@test -n "$(ID)" || (echo 'Usage: make new-module ID=<id> NAME="<Назва>" [GITHUB=1]' && exit 1)
 	$(POCKET) new-module --id "$(ID)" $(if $(NAME),--name "$(NAME)") $(if $(GITHUB),--github)
 
+# Re-renders the hub icon from the embedded modules' icons (also done by `make project`).
 icon:
-	swift tools/make-icon.swift App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+	$(POCKET) icon --force
 
 clean:
 	rm -rf build $(PROJECT) Generated App/Generated
