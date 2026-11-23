@@ -4,8 +4,11 @@
 // Usage: swift tools/make-icon.swift <output.png> <tile>...
 //   tile = "image=<path to a square PNG>"      the module's own app icon
 //        | "symbol=<SF Symbol name>,<#RRGGBB>"  symbol on a tinted square
-// Layout: 1 tile large in the middle, 2 tiles side by side, 3–9 tiles in a
-// 3-column grid (rows centered vertically, empty cells stay empty).
+// Layout: exactly like an iOS home-screen folder: a fixed 3×3 grid of cells,
+// filled left to right, top to bottom; empty cells stay empty. So 1–3 apps take
+// the top row and 4–6 the top two rows, leaving the bottom of the folder free.
+// Proportions measured on a real iOS 26 folder icon (192 px): margin 29 px,
+// mini icon 39 px, gap ~8.5 px; the full grid is centered.
 import AppKit
 
 let size = 1024
@@ -50,28 +53,18 @@ let glow = CGGradient(colorsSpace: colorSpace,
 context.drawRadialGradient(glow, startCenter: CGPoint(x: canvas * 0.3, y: canvas * 0.95), startRadius: 0,
                            endCenter: CGPoint(x: canvas * 0.3, y: canvas * 0.95), endRadius: canvas * 0.8, options: [])
 
-/// Tile frames in top-left-origin coordinates (converted when drawing).
+/// Mini icon and margin as fractions of the folder edge (real iOS folder: 39/192, 29/192).
+let tileFraction: CGFloat = 39.0 / 192.0
+let marginFraction: CGFloat = 29.0 / 192.0
+
+/// Tile frames in top-left-origin coordinates (converted when drawing): the first
+/// `count` cells of the fixed 3×3 grid.
 func layout(count: Int) -> [CGRect] {
-    switch count {
-    case 0:
-        return []
-    case 1:
-        let side = canvas * 0.54
-        return [CGRect(x: (canvas - side) / 2, y: (canvas - side) / 2, width: side, height: side)]
-    case 2:
-        let side = canvas * 0.36, gap = canvas * 0.07
-        let left = (canvas - 2 * side - gap) / 2, top = (canvas - side) / 2
-        return [CGRect(x: left, y: top, width: side, height: side),
-                CGRect(x: left + side + gap, y: top, width: side, height: side)]
-    default:
-        let margin = canvas * 0.15, gap = canvas * 0.05
-        let side = (canvas - 2 * margin - 2 * gap) / 3
-        let rows = (count + 2) / 3
-        let top = (canvas - CGFloat(rows) * side - CGFloat(rows - 1) * gap) / 2
-        return (0..<count).map { index in
-            CGRect(x: margin + CGFloat(index % 3) * (side + gap),
-                   y: top + CGFloat(index / 3) * (side + gap), width: side, height: side)
-        }
+    let side = canvas * tileFraction, margin = canvas * marginFraction
+    let gap = (canvas - 2 * margin - 3 * side) / 2
+    return (0..<min(count, 9)).map { index in
+        CGRect(x: margin + CGFloat(index % 3) * (side + gap),
+               y: margin + CGFloat(index / 3) * (side + gap), width: side, height: side)
     }
 }
 
