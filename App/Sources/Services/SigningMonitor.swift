@@ -16,7 +16,10 @@ final class SigningMonitor {
 
     private(set) var expirationDate: Date?
 
-    @ObservationIgnored private let notifier = ModuleNotifier(moduleID: SigningMonitor.notifierID)
+    @ObservationIgnored private let notifier = ModuleNotifier(
+        moduleID: SigningMonitor.notifierID,
+        moduleName: String(localized: "hub.title")
+    )
     @ObservationIgnored private var didAskForPermission = false
 
     init() {

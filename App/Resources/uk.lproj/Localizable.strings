@@ -8,7 +8,7 @@
 "signing.banner.soon" = "Підпис скоро спливе";
 "signing.banner.expired" = "Підпис сплив";
 "signing.banner.hint" = "Під'єднай iPhone до Mac і виконай make weekly.";
-"signing.notification.title" = "Pocket: потрібен перепідпис";
+"signing.notification.title" = "Потрібен перепідпис";
 "signing.notification.day" = "Підпис спливає завтра. Під'єднай iPhone і виконай make weekly.";
 "signing.notification.hours" = "Підпис спливає за кілька годин. Після цього Pocket не запуститься до перевстановлення.";
 "module.settings.title" = "Налаштування";

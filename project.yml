@@ -48,6 +48,10 @@ targets:
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [$(PRODUCT_BUNDLE_IDENTIFIER).refresh]
         ITSAppUsesNonExemptEncryption: false
+        # Deep links into modules: pockethub://<module id>/<route> (PocketKit.ModuleLink).
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).link
+            CFBundleURLSchemes: [pockethub]
     dependencies:
       - package: pocket-kit
         product: PocketKit

@@ -8,7 +8,7 @@
 "signing.banner.soon" = "Signing expires soon";
 "signing.banner.expired" = "Signing has expired";
 "signing.banner.hint" = "Connect your iPhone to the Mac and run make weekly.";
-"signing.notification.title" = "Pocket: re-signing needed";
+"signing.notification.title" = "Re-signing needed";
 "signing.notification.day" = "Signing expires tomorrow. Connect your iPhone and run make weekly.";
 "signing.notification.hours" = "Signing expires in a few hours. After that Pocket won't launch until reinstalled.";
 "module.settings.title" = "Settings";

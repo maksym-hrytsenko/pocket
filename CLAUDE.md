@@ -26,12 +26,13 @@
 - Сховища ізольовані: модуль має лише `context.defaults` і `context.storageDirectory`. Налаштування хабу мають префікс `hub.` в `UserDefaults.standard`.
 - Тема системна: семантичні кольори, без `preferredColorScheme`. Акцентний колір — `AccentColor`.
 - Ліміт 64 локальних сповіщень спільний для всіх модулів.
+- Сповіщення модулі надсилають тільки через `context.notifier`: назву, іконку, групу (`threadIdentifier` = id) і посилання `pockethub://<id>/<route>` додає `ModuleNotifier`, а не модуль. Тап і посилання маршрутизує `HubModel` (`handleNotificationResponse`, `open(_: ModuleLink)`), екран модуль відкриває в `onOpenRoute`. Формат не дублювати в модулях і не міняти лише в одному місці (див. розділ «Сповіщення» в `docs/ARCHITECTURE.md`).
 
 ## Згенероване (не редагувати, не комітити)
 
 - `Pocket.xcodeproj` — з `project.yml` (`make project`). Налаштування проєкту — тільки в `project.yml` / `Config/*.xcconfig`.
 - `Generated/modules.yml`, `App/Generated/ModuleRegistry.swift` — з `.modules/lock.json` (`tools/pocket.py generate`).
-- Іконка хабу: `Generated/Icon.xcassets` — з іконок модулів (`tools/pocket.py icon`, `tools/make-icon.swift`). **Не малюй і не підміняй її вручну**: змінюй поле `icon` у `pocket-module.json` модуля, `hubIcon` в `apps.json` або сам скрипт.
+- Іконка хабу: `Generated/Icon.xcassets` — з іконок модулів (`tools/pocket.py icon`, `tools/make-icon.swift`). **Не малюй і не підміняй її вручну**: змінюй поле `icon` у `pocket-module.json` модуля, `hubIcon` в `apps.json` або сам скрипт. Компоновка повторює справжню папку iOS (фіксована сітка 3×3, заповнення згори); змінюючи її, порівнюй зі знімком справжньої папки в симуляторі.
 - Особисте: `Config/Local.xcconfig` (Team ID), `Config/Local.mk` (назва iPhone), `apps.local.json` (id модулів, які завжди брати з робочих копій: `{"local": ["demo"]}`).
 
 ## Команди
@@ -42,6 +43,8 @@ make local      # робочі копії ../pocket-* → iPhone
 make weekly     # GitHub → iPhone (тижневе оновлення)
 make status     # що зібрано і коли спливає підпис
 ```
+
+DEBUG-аргументи запуску: `-openModule <id>`, `-openLink pockethub://<id>/<route>`, `-notificationTap pockethub://<id>/<route>` (з `-openModule` — через 2 с поверх відкритого модуля).
 
 `tools/pocket.py` — тільки стандартна бібліотека Python 3. Новий дозвіл у `ModulePermission` означає також новий запис у `PERMISSION_PLIST` (`tools/pocket.py`) і в трьох `InfoPlist.strings`.
 

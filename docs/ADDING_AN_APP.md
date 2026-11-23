@@ -56,12 +56,22 @@ make local          # зібрати хаб з робочою копією но�
 ## Перенесення наявного застосунку (наприклад, 20·20·20)
 
 1. Логіку й екрани перенеси в пакет `pocket-<id>`. `@main`, `App`, `AppDelegate` і `Info.plist` не переносяться: їх замінює хаб.
-2. `UserDefaults.standard` → `context.defaults`; файли → `context.storageDirectory`; `UNUserNotificationCenter` → `context.notifier` (для обробки тапів — `context.onNotificationTap`).
+2. `UserDefaults.standard` → `context.defaults`; файли → `context.storageDirectory`; `UNUserNotificationCenter` → `context.notifier` (див. нижче «Сповіщення»).
 3. `NavigationStack` у корені прибери (або обери `presentation: .fullScreen` і додай кнопку `context.exitToHub()`).
 4. Ключі Info.plist (камера тощо) перетвори на `permissions` у `pocket-module.json`.
 5. Колишню іконку застосунку поклади в ресурси модуля (наприклад, `Resources/Media.xcassets/<Product>Icon.imageset`) і вкажи її і в `ModuleIcon(image:bundle:…)`, і в полі `icon` у `pocket-module.json`.
 6. Фонове доплановування — `context.onRefresh` у `HubModule.didLaunch`; файли, що відкриваються в застосунку, — `documentTypes` + `context.onOpenFile`. Розширення, віджети, App Intents поки не входять у контракт: див. [ROADMAP](ROADMAP.md).
 7. Перевір перед встановленням: дані старого окремого застосунку **не переносяться автоматично** (інший bundle ID). Якщо вони потрібні, спочатку експортуй їх.
+
+## Сповіщення
+
+Хаб сам оформлює сповіщення кожного застосунку: назва застосунку в заголовку, його іконка праворуч, окрема група, тап відкриває застосунок. Модуль лише передає зміст і, за потреби, екран:
+
+1. Надсилай тільки через `context.notifier.schedule(id:title:body:trigger:route:userInfo:category:)`. Не викликай `UNUserNotificationCenter` напряму, не додавай назву застосунку в `title` (вона вже в заголовку) і не задавай `thread`.
+2. `title` — що сталося («Час пройтися»), `body` — деталі.
+3. `route` — module-local шлях екрана, який відкрити після тапу (`"break"`, `"book/aesop"`). Без нього відкривається перший екран.
+4. Обробник `context.onOpenRoute { route in … }` (у `didLaunch` або в корені) перемикає вкладку чи відкриває екран. Дані сповіщення приходять у `context.onNotificationTap`, кнопки дій — там само з `ModuleNotifier.actionKey`.
+5. Перевірка в симуляторі без натискань: `-notificationTap pockethub://<id>/<route>` (з `-openModule <інший id>` — перехід з іншого застосунку). Приклади: `pocket-demo` (маршрут `about`) і `pocket-twenty` (`break`, `history`, `settings`).
 
 ## Чек-лист
 
@@ -71,5 +81,6 @@ make local          # зібрати хаб з робочою копією но�
 - [ ] Тексти uk/ru/en з префіксом `<id>.`; кольори семантичні (тема системна)
 - [ ] Дані тільки в `context.defaults` / `context.storageDirectory`
 - [ ] Дозволи перелічені в `pocket-module.json`
+- [ ] Сповіщення тільки через `context.notifier`; `route` веде на потрібний екран, `onOpenRoute` його відкриває
 - [ ] Поле `icon` у `pocket-module.json` збігається з `ModuleIcon` у маніфесті
 - [ ] `make test` у репозиторії модуля і `make local` у хабі проходять

@@ -80,6 +80,8 @@ final class HubModel {
             moduleID: id,
             defaults: defaults,
             storageDirectory: support,
+            moduleName: module(id)?.manifest.name,
+            iconFileURL: NotificationIcons.fileURL(for: id),
             exitToHub: { [weak self] in self?.closeModules() },
             showSettings: { [weak self] in self?.settingsModule = ModuleRoute(moduleID: id) }
         )
@@ -117,32 +119,93 @@ final class HubModel {
         guard !didRestoreLastModule else { return }
         didRestoreLastModule = true
         #if DEBUG
-        // Development/screenshots: `-openModule <id>` opens a module right after launch.
-        let arguments = ProcessInfo.processInfo.arguments
-        if let index = arguments.firstIndex(of: "-openModule"), index + 1 < arguments.count {
-            open(arguments[index + 1])
-            return
-        }
+        if openDebugLaunchTarget() { return }
         #endif
         guard reopenLastModule, path.isEmpty, fullScreenModule == nil,
               let id = hubDefaults.string(forKey: Keys.lastModule) else { return }
         open(id)
     }
 
+    #if DEBUG
+    /// Development/screenshots, launch arguments:
+    /// `-openModule <id>` opens a module right after launch;
+    /// `-openLink pockethub://<id>/<route>` opens a deep link;
+    /// `-notificationTap pockethub://<id>/<route>` replays a tap on that module's
+    /// notification through `handleNotificationResponse`.
+    /// With `-openModule` as well, the link or tap follows 2 s later, while that
+    /// module is on screen (the "hub already showing another app" case).
+    private func openDebugLaunchTarget() -> Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        func value(_ name: String) -> String? {
+            guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
+            return arguments[index + 1]
+        }
+        let module = value("-openModule")
+        let link = value("-openLink").flatMap(ModuleLink.init(string:))
+        let tap = value("-notificationTap").flatMap(ModuleLink.init(string:))
+        guard module != nil || link != nil || tap != nil else { return false }
+        if let module { open(module) }
+        let follow: @MainActor () -> Void = { [weak self] in
+            if let link { self?.open(link) }
+            if let tap {
+                self?.handleNotificationResponse(
+                    [ModuleNotifier.moduleKey: tap.moduleID, ModuleNotifier.linkKey: tap.url.absoluteString],
+                    actionID: nil
+                )
+            }
+        }
+        if module == nil {
+            follow()
+        } else {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                follow()
+            }
+        }
+        return true
+    }
+    #endif
+
     /// Routes a notification response to its module (see `ModuleNotifier.moduleKey`).
-    /// A plain tap opens the module; an action button is handled without navigation.
+    /// A plain tap opens the module (replacing whatever module is on screen), hands it
+    /// the payload and then the route of the notification's `ModuleLink`. An action
+    /// button is handled without navigation.
     func handleNotificationResponse(_ payload: [String: String], actionID: String?) {
         guard let id = payload[ModuleNotifier.moduleKey], module(id) != nil else { return }
+        let link = payload[ModuleNotifier.linkKey].flatMap(ModuleLink.init(string:))
         var modulePayload = payload
         modulePayload[ModuleNotifier.moduleKey] = nil
+        modulePayload[ModuleNotifier.linkKey] = nil
         if let actionID {
             guard let localAction = context(for: id).notifier.localID(from: actionID) else { return }
             modulePayload[ModuleNotifier.actionKey] = localAction
-        } else {
-            didRestoreLastModule = true
-            open(id)
+            context(for: id).deliverNotificationTap(modulePayload)
+            return
         }
+        didRestoreLastModule = true
+        open(id)
         context(for: id).deliverNotificationTap(modulePayload)
+        if let link, link.moduleID == id {
+            context(for: id).deliverRoute(link.route)
+        }
+    }
+
+    /// Handles every URL Pocket is asked to open: `pockethub://<id>/<route>` deep
+    /// links and files of the modules' document types.
+    func handleOpenedURL(_ url: URL) {
+        if let link = ModuleLink(url: url) {
+            open(link)
+        } else {
+            handleOpenedFile(url)
+        }
+    }
+
+    /// Opens a module at a route (from a URL; notifications use `handleNotificationResponse`).
+    func open(_ link: ModuleLink) {
+        guard module(link.moduleID) != nil else { return }
+        didRestoreLastModule = true
+        open(link.moduleID)
+        context(for: link.moduleID).deliverRoute(link.route)
     }
 
     /// Opens the module that declared the file's extension and hands it the file.
@@ -160,6 +223,7 @@ final class HubModel {
     func launchModulesIfNeeded() {
         guard !didLaunchModules else { return }
         didLaunchModules = true
+        NotificationIcons.renderAll(modules)
         for registration in modules {
             registration.didLaunch(context: context(for: registration.id))
         }
