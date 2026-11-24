@@ -26,6 +26,7 @@
 - Сховища ізольовані: модуль має лише `context.defaults` і `context.storageDirectory`. Налаштування хабу мають префікс `hub.` в `UserDefaults.standard`.
 - Тема системна: семантичні кольори, без `preferredColorScheme`. Акцентний колір — `AccentColor`.
 - Ліміт 64 локальних сповіщень спільний для всіх модулів.
+- Віджети модулів — лише через поле `widgets` у `pocket-module.json`; розширення `PocketWidgets` генерує `tools/pocket.py` (`add_widget_extension`). Дані для віджетів модуль тримає в `<App Group>/Modules/<id>/` (ключ `PocketAppGroup` в Info.plist).
 - Сповіщення модулі надсилають тільки через `context.notifier`: назву, іконку, групу (`threadIdentifier` = id) і посилання `pockethub://<id>/<route>` додає `ModuleNotifier`, а не модуль. Тап і посилання маршрутизує `HubModel` (`handleNotificationResponse`, `open(_: ModuleLink)`), екран модуль відкриває в `onOpenRoute`. Формат не дублювати в модулях і не міняти лише в одному місці (див. розділ «Сповіщення» в `docs/ARCHITECTURE.md`).
 
 ## Згенероване (не редагувати, не комітити)

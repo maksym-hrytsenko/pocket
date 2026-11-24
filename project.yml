@@ -52,6 +52,14 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).link
             CFBundleURLSchemes: [pockethub]
+        # Shared with the widget extension: modules keep widget data in
+        # <App Group>/Modules/<id>/ and build widget links with this scheme.
+        PocketAppGroup: $(POCKET_APP_GROUP)
+        PocketLinkScheme: pockethub
+    entitlements:
+      path: Generated/Pocket.entitlements
+      properties:
+        com.apple.security.application-groups: [$(POCKET_APP_GROUP)]
     dependencies:
       - package: pocket-kit
         product: PocketKit

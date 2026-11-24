@@ -75,6 +75,7 @@ Pocket (хаб) ──▶ кожен модуль ──▶ pocket-kit
 | `entry` | Тип, що реалізує `HubModule` |
 | `icon` | Іконка застосунку для іконки хабу: `{"image": "<шлях до квадратного PNG у репозиторії>"}` (колишня іконка застосунку) або `{"symbol": "<SF Symbol>", "color": "#RRGGBB"}`. Має збігатися з `ModuleIcon` у маніфесті. Без поля — іконка шаблону (`sparkles`, індиго) |
 | `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
+| `widgets` | Необов'язково: віджети модуля, `{"product": "<library>", "entry": "<тип>"}`. Хаб збирає з них своє розширення `PocketWidgets` (див. [Віджети](#віджети)) |
 | `documentTypes` | Необов'язково: файли, які модуль відкриває (`[{"identifier": "com.example.archive", "name": "…", "extensions": ["ext"]}]`). Хаб оголошує типи у своєму Info.plist (`CFBundleDocumentTypes`, `UTExportedTypeDeclarations`), а відкритий у Pocket файл (AirDrop, «Файли», «Відкрити в…») передає модулю за розширенням через `context.onOpenFile`. Одне розширення може належати лише одному модулю |
 
 ### `HubModule` (pocket-kit)
@@ -174,7 +175,19 @@ try await context.notifier.schedule(
 
 Обмеження iOS, спільні для всіх модулів:
 - до **64** запланованих локальних сповіщень на весь застосунок, тож модулі планують «ковзне вікно», а не місяці наперед;
-- безкоштовна команда не має push-сповіщень, App Groups, HealthKit, iCloud та інших capabilities, що потребують платного акаунта.
+- безкоштовна команда не має push-сповіщень, HealthKit, iCloud та інших capabilities, що потребують платного акаунта. App Groups працюють (перевірено в Unreel і в самому хабі).
+
+## Віджети
+
+Розширення (widget extension) не може жити в Swift-пакеті модуля: це окремий таргет застосунку-хазяїна з власним bundle ID, Info.plist і підписом. Тому віджети всіх модулів збирає хаб в одне розширення:
+
+1. Модуль оголошує в `pocket-module.json` поле `widgets`: library-продукт пакета і тип `entry` з `@WidgetBundleBuilder static var widgets: some Widget`, який також відповідає `AppIntentsPackage` (інтенти інтерактивних кнопок з пакета реєструються через нього).
+2. `tools/pocket.py generate` (`add_widget_extension`) пише `Generated/Widgets/PocketWidgets.swift` (`@main WidgetBundle` з `<Product>.<Entry>.widgets` кожного модуля й `AppIntentsPackage` хабу), додає таргет `PocketWidgets` у `Generated/modules.yml` і вбудовує його в Pocket. Без модулів з віджетами розширення не створюється.
+3. Дані: хаб і розширення мають App Group `$(POCKET_APP_GROUP)` = `group.<префікс>.pocket` (`Config/App.xcconfig`, розширення — `Config/Widgets.xcconfig`). Обидва Info.plist містять `PocketAppGroup` і `PocketLinkScheme` (`pockethub`). Модуль кладе дані для віджетів у `<App Group>/Modules/<id>/` і сам знаходить цю теку за ключем `PocketAppGroup`; `context.defaults` і `storageDirectory` розширенню недоступні.
+4. Посилання з віджета — `pockethub://<id>/<route>`, їх маршрутизує хаб, як і будь-які інші.
+5. `kind` віджетів має префікс id модуля (`tally.today`), щоб не збігатися між модулями.
+
+Ліміти безкоштовного Apple ID: розширення не займає окремого місця з трьох, але має власний App ID (`<префікс>.pocket.widgets`), тож перше встановлення з віджетами реєструє ще 1–2 ідентифікатори (ліміт 10 за 7 днів). Перший модуль з віджетами — Tally.
 
 ## Генерація проєкту
 

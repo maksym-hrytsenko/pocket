@@ -76,6 +76,10 @@
 	<string>Камера потрібна застосункам Pocket, які знімають фото чи відео.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Доступ до фото потрібен застосункам Pocket, які працюють з твоїми зображеннями.</string>
+	<key>PocketAppGroup</key>
+	<string>$(POCKET_APP_GROUP)</string>
+	<key>PocketLinkScheme</key>
+	<string>pockethub</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

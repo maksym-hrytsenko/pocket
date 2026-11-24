@@ -1,0 +1,6 @@
+// The hub's widget extension (generated when a module declares widgets): same team,
+// App Group and version as the app, bundle id under the app's.
+#include "App.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BUNDLE_ID_PREFIX).pocket.widgets
+PRODUCT_NAME = PocketWidgets

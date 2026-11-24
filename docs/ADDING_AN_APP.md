@@ -60,7 +60,7 @@ make local          # зібрати хаб з робочою копією но�
 3. `NavigationStack` у корені прибери (або обери `presentation: .fullScreen` і додай кнопку `context.exitToHub()`).
 4. Ключі Info.plist (камера тощо) перетвори на `permissions` у `pocket-module.json`.
 5. Колишню іконку застосунку поклади в ресурси модуля (наприклад, `Resources/Media.xcassets/<Product>Icon.imageset`) і вкажи її і в `ModuleIcon(image:bundle:…)`, і в полі `icon` у `pocket-module.json`.
-6. Фонове доплановування — `context.onRefresh` у `HubModule.didLaunch`; файли, що відкриваються в застосунку, — `documentTypes` + `context.onOpenFile`. Розширення, віджети, App Intents поки не входять у контракт: див. [ROADMAP](ROADMAP.md).
+6. Фонове доплановування — `context.onRefresh` у `HubModule.didLaunch`; файли, що відкриваються в застосунку, — `documentTypes` + `context.onOpenFile`. Віджети — поле `widgets` у `pocket-module.json` (див. «Віджети» в [ARCHITECTURE.md](ARCHITECTURE.md#віджети)); інші розширення поки не входять у контракт.
 7. Перевір перед встановленням: дані старого окремого застосунку **не переносяться автоматично** (інший bundle ID). Якщо вони потрібні, спочатку експортуй їх.
 
 ## Сповіщення
@@ -83,4 +83,5 @@ make local          # зібрати хаб з робочою копією но�
 - [ ] Дозволи перелічені в `pocket-module.json`
 - [ ] Сповіщення тільки через `context.notifier`; `route` веде на потрібний екран, `onOpenRoute` його відкриває
 - [ ] Поле `icon` у `pocket-module.json` збігається з `ModuleIcon` у маніфесті
+- [ ] Віджети (якщо є): поле `widgets`, `entry` відповідає `AppIntentsPackage`, `kind` з префіксом id, дані в `<App Group>/Modules/<id>/`
 - [ ] `make test` у репозиторії модуля і `make local` у хабі проходять

@@ -29,9 +29,15 @@
     },
     {
       "id": "lexi-reader",
-      "repo": "https://github.com/maksym-hrytsenko/pocket-lexi-reader.git",
+      "repo": "https://github.com/maksym-hrytsenko/lexi-reader.git",
       "ref": "main",
-      "localPath": "../pocket-lexi-reader"
+      "localPath": "../lexi-reader"
+    },
+    {
+      "id": "tally",
+      "repo": "https://github.com/maksym-hrytsenko/tally.git",
+      "ref": "main",
+      "localPath": "../tally"
     }
   ]
 }
