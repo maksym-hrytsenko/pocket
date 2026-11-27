@@ -36,6 +36,18 @@
 				<string>com.mgricenko.lexireader.book</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>NutriPlan backup</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.mgricenko.nutriplan.backup</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -125,6 +137,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>lexibook</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>NutriPlan backup</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.mgricenko.nutriplan.backup</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>nutriplan</string>
 				</array>
 			</dict>
 		</dict>
