@@ -56,19 +56,29 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         [.banner, .list, .sound]
     }
 
+    /// The completion-handler form on purpose: with the `async` form the bridged completion
+    /// handler ran off the main thread, UIKit asserted and the app quit to the home screen
+    /// on every notification tap. Here routing and the completion both run on the main thread.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let payload = ModuleNotifier.stringPayload(response.notification.request.content.userInfo)
         let actionID: String?
+        let dismissed = response.actionIdentifier == UNNotificationDismissActionIdentifier
         switch response.actionIdentifier {
-        case UNNotificationDefaultActionIdentifier: actionID = nil
-        case UNNotificationDismissActionIdentifier: return
+        case UNNotificationDefaultActionIdentifier, UNNotificationDismissActionIdentifier: actionID = nil
         default: actionID = response.actionIdentifier
         }
-        await MainActor.run {
-            HubModel.shared.handleNotificationResponse(payload, actionID: actionID)
+        nonisolated(unsafe) let complete = completionHandler
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if !dismissed {
+                    HubModel.shared.handleNotificationResponse(payload, actionID: actionID)
+                }
+                complete()
+            }
         }
     }
 }
