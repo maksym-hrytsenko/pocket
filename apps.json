@@ -10,12 +10,6 @@
   },
   "apps": [
     {
-      "id": "demo",
-      "repo": "https://github.com/maksym-hrytsenko/pocket-demo.git",
-      "ref": "main",
-      "localPath": "../pocket-demo"
-    },
-    {
       "id": "twenty",
       "repo": "https://github.com/maksym-hrytsenko/pocket-twenty.git",
       "ref": "main",

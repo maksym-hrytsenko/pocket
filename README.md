@@ -10,7 +10,6 @@
 | --- | --- |
 | [`pocket`](https://github.com/maksym-hrytsenko/pocket) (цей) | Хаб: оболонка, навігація, спільні сервіси, збірка й встановлення |
 | [`pocket-kit`](https://github.com/maksym-hrytsenko/pocket-kit) | Контракт модуля: єдина залежність застосунку від хабу |
-| [`pocket-demo`](https://github.com/maksym-hrytsenko/pocket-demo) | Мінімальний приклад модуля |
 | `pocket-<назва>` | Мої застосунки, по одному репозиторію на кожен |
 
 Детальніше: [архітектура й контракт](docs/ARCHITECTURE.md) · [як додати застосунок](docs/ADDING_AN_APP.md) · [roadmap](docs/ROADMAP.md) · [правила розробки](CLAUDE.md).

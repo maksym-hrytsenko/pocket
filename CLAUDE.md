@@ -34,7 +34,7 @@
 - `Pocket.xcodeproj` — з `project.yml` (`make project`). Налаштування проєкту — тільки в `project.yml` / `Config/*.xcconfig`.
 - `Generated/modules.yml`, `App/Generated/ModuleRegistry.swift` — з `.modules/lock.json` (`tools/pocket.py generate`).
 - Іконка хабу: `Generated/Icon.xcassets` — з іконок модулів (`tools/pocket.py icon`, `tools/make-icon.swift`). **Не малюй і не підміняй її вручну**: змінюй поле `icon` у `pocket-module.json` модуля, `hubIcon` в `apps.json` або сам скрипт. Компоновка повторює справжню папку iOS (фіксована сітка 3×3, заповнення згори); змінюючи її, порівнюй зі знімком справжньої папки в симуляторі.
-- Особисте: `Config/Local.xcconfig` (Team ID), `Config/Local.mk` (назва iPhone), `apps.local.json` (id модулів, які завжди брати з робочих копій: `{"local": ["demo"]}`).
+- Особисте: `Config/Local.xcconfig` (Team ID), `Config/Local.mk` (назва iPhone), `apps.local.json` (id модулів, які завжди брати з робочих копій: `{"local": ["lexi-reader"]}`).
 
 ## Команди
 
