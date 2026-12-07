@@ -1,109 +1,64 @@
 # Pocket
 
-**Pocket** — iPhone-застосунок-контейнер для моїх особистих застосунків.
+iOS hub that builds several independent apps into one.
 
-Безкоштовний Apple ID дозволяє тримати на телефоні не більше трьох застосунків із власним підписом. Тому всі мої застосунки живуть усередині одного: Pocket — одна кишеня на все, і в ній лежить кожен застосунок. Власного інтерфейсу в хабу майже немає: список застосунків, перехід у кожен і спільні налаштування.
+A free Apple ID allows only three self-signed apps on a device. Pocket takes one slot and holds all the others. Each app keeps its own repository and history, and connects through one Swift protocol, `HubModule`.
 
-Кожен застосунок розробляється окремо, у власному репозиторії зі своєю історією й документацією. Pocket підтягує їх і збирає в один `.ipa` через єдиний контракт [`HubModule`](https://github.com/maksym-hrytsenko/pocket-kit).
+[Українська версія](README.uk.md)
 
-| Репозиторій | Роль |
-| --- | --- |
-| [`pocket`](https://github.com/maksym-hrytsenko/pocket) (цей) | Хаб: оболонка, навігація, спільні сервіси, збірка й встановлення |
-| [`pocket-kit`](https://github.com/maksym-hrytsenko/pocket-kit) | Контракт модуля: єдина залежність застосунку від хабу |
-| `pocket-<назва>` | Мої застосунки, по одному репозиторію на кожен |
+## Apps in the hub
 
-Детальніше: [архітектура й контракт](docs/ARCHITECTURE.md) · [як додати застосунок](docs/ADDING_AN_APP.md) · [roadmap](docs/ROADMAP.md) · [правила розробки](CLAUDE.md).
+| App | Purpose |
+|---|---|
+| [NutriPlan](https://github.com/maksym-hrytsenko/nutriplan) | Food diary and meal planning with AI estimates |
+| [Lexi Reader](https://github.com/maksym-hrytsenko/lexi-reader) | English books with word meanings in context |
+| [Puzzle Mate](https://github.com/maksym-hrytsenko/pocket-puzzle) | Finds where a jigsaw piece belongs |
+| [Tally](https://github.com/maksym-hrytsenko/tally) | Habit tracker |
+| [20·20·20](https://github.com/maksym-hrytsenko/pocket-twenty) | Eye and walking breaks |
 
-## Що потрібно
+## How it works
 
-- macOS з Xcode 26+ (iOS 17+ SDK), `xcodegen` (`brew install xcodegen`), `gh` (`brew install gh`, `gh auth login`, `gh auth setup-git`), `python3`.
-- Apple ID, доданий у Xcode → Settings → Accounts (безкоштовного достатньо).
-- iPhone з увімкненим Developer Mode (Settings → Privacy & Security → Developer Mode), один раз під'єднаний кабелем і позначений як довірений.
+```mermaid
+flowchart LR
+    A[App repositories] --> S[Sync and contract check]
+    K[pocket-kit<br/>HubModule contract] --> S
+    S --> G[Generate Xcode project,<br/>module registry and icon]
+    G --> B[Build and sign]
+    B --> I[iPhone]
+```
 
-## Перший запуск
+`make weekly` runs the whole process. A free signature lasts seven days, so the hub also reminds about the next reinstall; app data is kept.
+
+## What the hub provides
+
+- **Navigation** and deep links: `pockethub://<app>/<screen>`.
+- **Notifications** isolated by app, with a tap opening the right screen.
+- **Settings** declared by each app and drawn by the hub.
+- **Storage** separated by app.
+- **Widgets** from all apps in one generated extension.
+- **Localization** in English, Ukrainian and Russian.
+
+## Tech stack
+
+Swift, SwiftUI, WidgetKit, Swift Package Manager, XcodeGen, Python and Make for build automation.
+
+## Run it
+
+Requires macOS with Xcode 26+, `xcodegen`, `gh`, `python3`, an Apple ID added to Xcode and an iPhone in Developer Mode.
 
 ```bash
 git clone https://github.com/maksym-hrytsenko/pocket.git && cd pocket
-cp Config/Local.xcconfig.example Config/Local.xcconfig   # Team ID і префікс bundle ID
-cp Config/Local.mk.example Config/Local.mk               # назва iPhone (необов'язково)
-make weekly                                              # синхронізація, збірка, встановлення
-make reminder                                            # (за бажання) нагадування про перепідпис на Mac
+cp Config/Local.xcconfig.example Config/Local.xcconfig   # Team ID and bundle ID prefix
+cp Config/Local.mk.example Config/Local.mk               # iPhone name, optional
+make weekly
 ```
 
-На телефоні після першого встановлення: Settings → General → VPN & Device Management → довірити свій Apple ID.
+| Command | What it does |
+|---|---|
+| `make weekly` | Sync from GitHub, build, install |
+| `make local` | The same from local working copies |
+| `make build` | Simulator build from synced modules |
+| `make status` | Installed commits and signature expiry |
+| `make new-module ID=habits NAME="Habits" GITHUB=1` | New app from the template, with its own repository |
 
-> Ліміт безкоштовного профілю — 3 застосунки на пристрій. Pocket займає одне місце, і кожен застосунок, перенесений у нього, звільняє ще одне.
-
-## Тижневий цикл
-
-Безкоштовний підпис діє **7 днів**. Потім iOS не запускає застосунок, доки його не перевстановити. Дані застосунків при перевстановленні зберігаються. Раз на тиждень:
-
-1. **Нагадування.** Приблизно за добу й за кілька годин до кінця підпису Pocket надсилає сповіщення на телефоні. На головному екрані хабу за 2 дні з'являється банер. Якщо виконано `make reminder`, Mac теж показує сповіщення (перевірка щодня о 10:00 і 19:00).
-2. **Під'єднай iPhone** кабелем або тримай у тій самій Wi-Fi-мережі. Розблокуй його.
-3. **Виконай у теці хабу:**
-   ```bash
-   make weekly
-   ```
-   Команда послідовно:
-   - `git pull` самого хабу (якщо немає незакомічених змін);
-   - для `pocket-kit` і кожного застосунку з `apps.json` — `git fetch` і перехід на останній коміт гілки (`ref`) у `.modules/`; у терміналі видно список нових комітів кожного застосунку;
-   - перевірка контракту (`pocket-module.json`, версія контракту, дозволи);
-   - генерація `Pocket.xcodeproj` і реєстру модулів;
-   - генерація іконки хабу з іконок підключених застосунків (лише якщо щось змінилося);
-   - збірка з автоматичним підписом (`-allowProvisioningUpdates`);
-   - встановлення на iPhone і запуск;
-   - запис нового терміну підпису в `build/last-install.json`.
-4. **Перевір:** `make status` показує, які коміти яких застосунків зараз на телефоні і коли спливе підпис. Те саме видно на телефоні: Pocket → ⚙︎ → «Підпис» і «Застосунки».
-
-Якщо підпис уже сплив, нічого не втрачено: `make weekly` так само перевстановить хаб.
-
-## Команди
-
-| Команда | Що робить |
-| --- | --- |
-| `make weekly` | Усе з GitHub → збірка → встановлення на iPhone |
-| `make local` | Те саме з локальних робочих копій (`localPath` у `apps.json`), разом із незакоміченими змінами |
-| `make build` | Збірка для симулятора з уже синхронізованих `.modules/` (без телефона й мережі) |
-| `make sync` / `make project` | Лише синхронізація / лише генерація проєкту |
-| `make status` | Що зібрано, з яких комітів, коли спливає підпис |
-| `make new-module ID=habits NAME="Звички" GITHUB=1` | Новий застосунок із шаблону: власний репозиторій + реєстрація в `apps.json` |
-| `make icon` | Перемалювати іконку хабу з іконок підключених застосунків (зазвичай не потрібно: це робить кожен `make project` / `weekly` / `local` / `build`) |
-| `make reminder` / `make reminder-off` | Увімкнути / вимкнути нагадування про перепідпис на Mac |
-
-## Спільне для всіх застосунків
-
-- **Навігація:** головний екран у вигляді відкритої папки iOS з іконками застосунків, вхід у застосунок, повернення в хаб, «відкривати останній застосунок» під час запуску, посилання `pockethub://<застосунок>/<екран>`.
-- **Локалізація:** українська, російська, англійська. Мову обирають в iOS Settings → Pocket → Мова, і вона діє на хаб і всі застосунки.
-- **Тема:** завжди системна (світла / темна).
-- **Сповіщення:** один дозвіл на весь хаб; кожен застосунок бачить і скасовує лише свої. У кожному сповіщенні заголовок — назва застосунку, праворуч його іконка; сповіщення групуються за застосунком; тап відкриває саме цей застосунок і потрібний екран у ньому. Іконку в шапці сповіщення iOS змінити не дає: там завжди Pocket (деталі в [ARCHITECTURE.md](docs/ARCHITECTURE.md#сповіщення)).
-- **Налаштування:** кожен застосунок оголошує їх у маніфесті, а хаб малює екран і зберігає значення в окремому сховищі застосунку.
-- **Віджети:** застосунок оголошує їх у `pocket-module.json` (`widgets`), а хаб збирає одне розширення `PocketWidgets` з віджетами всіх застосунків і спільною App Group для даних.
-
-## Іконка хабу
-
-Іконка Pocket виглядає як папка iOS: заокруглений квадрат із мініатюрами іконок підключених застосунків сіткою 3×3. Вона **генерується автоматично** (`tools/pocket.py icon` → `tools/make-icon.swift`) з поля `icon` у `pocket-module.json` кожного застосунку і не комітиться (`Generated/Icon.xcassets`). Додав застосунок — іконка оновиться під час наступного `make weekly` / `make local`.
-
-- Як у справжній папці iOS: фіксована сітка 3×3, застосунки заповнюють її зліва направо й згори вниз, вільні клітинки порожні. З 1–6 застосунками мініатюри займають верх іконки, а внизу лишається місце.
-- Понад 9 застосунків — показуються перші 9, і іконка далі не змінюється.
-- Порядок і кількість — в одному місці, `apps.json`:
-  ```json
-  "hubIcon": { "max": 9, "order": ["twenty", "puzzle"] }
-  ```
-  Обидва поля необов'язкові: без `order` береться порядок підключення (порядок у `apps`), `max` за замовчуванням 9 (1–9). Застосунки з `order` ідуть першими, решта — за ними.
-
-## Структура
-
-```
-App/Sources/        оболонка хабу (SwiftUI): HubModel, екрани, SigningMonitor
-App/Resources/      акцентний колір, uk/ru/en тексти (Localizable.strings, InfoPlist.strings)
-Config/             xcconfig; Local.* — особисті, не в git
-Templates/Module/   шаблон нового застосунку для make new-module
-tools/pocket.py     синхронізація, генерація (зокрема іконки хабу), пошук iPhone, підпис, шаблон
-tools/make-icon.swift  малює іконку хабу (викликається з pocket.py)
-apps.json           список застосунків у хабі
-project.yml         XcodeGen-специфікація (Pocket.xcodeproj генерується, не комітиться)
-.modules/           синхронізовані репозиторії (не в git)
-Generated/, App/Generated/   згенерований код підключення та іконка хабу (не в git)
-```
-
-> Для розробки: DEBUG-збірка Pocket з аргументом запуску `-openModule <id>` одразу відкриває вказаний модуль (зручно для симулятора й скриншотів).
+Documentation (in Ukrainian): [architecture and contract](docs/ARCHITECTURE.md), [adding an app](docs/ADDING_AN_APP.md).
