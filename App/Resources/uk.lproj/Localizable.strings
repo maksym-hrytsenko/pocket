@@ -58,3 +58,4 @@
 "permission.speech" = "Розпізнавання мовлення";
 "permission.faceID" = "Face ID";
 "permission.bluetooth" = "Bluetooth";
+"permission.localNetwork" = "Локальна мережа";

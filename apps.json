@@ -38,6 +38,12 @@
       "repo": "https://github.com/maksym-hrytsenko/nutriplan.git",
       "ref": "main",
       "localPath": "../NutriPlan"
+    },
+    {
+      "id": "glow",
+      "repo": "https://github.com/maksym-hrytsenko/glow.git",
+      "ref": "main",
+      "localPath": "../glow"
     }
   ]
 }

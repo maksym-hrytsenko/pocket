@@ -86,6 +86,10 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера потрібна застосункам Pocket, які знімають фото чи відео.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Локальна мережа потрібна застосункам Pocket, які керують пристроями вдома.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Мікрофон потрібен застосункам Pocket, які записують звук.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Доступ до фото потрібен застосункам Pocket, які працюють з твоїми зображеннями.</string>
 	<key>PocketAppGroup</key>

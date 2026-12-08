@@ -15,3 +15,4 @@
 "NSSpeechRecognitionUsageDescription" = "Распознавание речи нужно приложениям Pocket с голосовым вводом.";
 "NSFaceIDUsageDescription" = "Face ID защищает личные данные в приложениях Pocket.";
 "NSBluetoothAlwaysUsageDescription" = "Bluetooth нужен приложениям Pocket, которые работают с устройствами рядом.";
+"NSLocalNetworkUsageDescription" = "Локальная сеть нужна приложениям Pocket, которые управляют устройствами дома.";
