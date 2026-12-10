@@ -88,6 +88,8 @@
 	<string>Камера потрібна застосункам Pocket, які знімають фото чи відео.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Локальна мережа потрібна застосункам Pocket, які керують пристроями вдома.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Геопозиція потрібна застосункам Pocket, які працюють з місцем, де ти є.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Мікрофон потрібен застосункам Pocket, які записують звук.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -98,6 +100,7 @@
 	<string>pockethub</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>fetch</string>
 	</array>
 	<key>UILaunchScreen</key>

@@ -77,6 +77,8 @@ Pocket (хаб) ──▶ кожен модуль ──▶ pocket-kit
 | `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`, `localNetwork`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
 | `widgets` | Необов'язково: віджети модуля, `{"product": "<library>", "entry": "<тип>"}`. Хаб збирає з них своє розширення `PocketWidgets` (див. [Віджети](#віджети)) |
 | `intents` | Необов'язково: публічний тип `AppIntentsPackage` з продукту модуля. Хаб реєструє через нього дії для Siri та Команд |
+| `backgroundModes` | Необов'язково: фонові режими iOS, поки лише `["audio"]` (звук і мікрофон далі працюють, коли Pocket згорнуто). Хаб додає їх до `UIBackgroundModes` поруч із власним `fetch` |
+| `appShortcuts` | Необов'язково: шлях до файлу в репозиторії модуля (поза `Sources`) з виразами `AppShortcut(...)` — готовими фразами Siri. iOS читає фрази лише із самого застосунку, тож хаб вставляє їх у згенерований `PocketAppShortcuts`. Типи дій мають бути `public`; на всі модулі разом — не більше 10 фраз-дій. Після перейменувань модуль надсилає `Notification.Name("PocketAppShortcutsChanged")`, і хаб оновлює параметри фраз |
 | `documentTypes` | Необов'язково: файли, які модуль відкриває (`[{"identifier": "com.example.archive", "name": "…", "extensions": ["ext"]}]`). Хаб оголошує типи у своєму Info.plist (`CFBundleDocumentTypes`, `UTExportedTypeDeclarations`), а відкритий у Pocket файл (AirDrop, «Файли», «Відкрити в…») передає модулю за розширенням через `context.onOpenFile`. Одне розширення може належати лише одному модулю |
 
 ### `HubModule` (pocket-kit)

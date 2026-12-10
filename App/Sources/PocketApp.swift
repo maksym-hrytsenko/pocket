@@ -46,6 +46,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             HubModel.shared.launchModulesIfNeeded()
         }
         BackgroundRefresh.register()
+        // A module posts this after renaming things its Siri phrases name (e.g. Glow scenes).
+        NotificationCenter.default.addObserver(
+            forName: Notification.Name("PocketAppShortcutsChanged"), object: nil, queue: .main
+        ) { _ in GeneratedModules.refreshAppShortcuts() }
         return true
     }
 
