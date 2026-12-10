@@ -84,6 +84,8 @@
 	<false/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Медіатека потрібна застосункам Pocket, які відтворюють твою музику.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера потрібна застосункам Pocket, які знімають фото чи відео.</string>
 	<key>NSLocalNetworkUsageDescription</key>

@@ -16,3 +16,4 @@
 "NSFaceIDUsageDescription" = "Face ID protects private data in Pocket apps.";
 "NSBluetoothAlwaysUsageDescription" = "Bluetooth is used by Pocket apps that talk to nearby devices.";
 "NSLocalNetworkUsageDescription" = "Pocket apps that control devices at home need the local network.";
+"NSAppleMusicUsageDescription" = "Pocket apps that play your music need the media library.";

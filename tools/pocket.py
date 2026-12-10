@@ -67,6 +67,7 @@ PERMISSION_PLIST: dict[str, dict[str, str]] = {
     "faceID": {"NSFaceIDUsageDescription": "Face ID захищає приватні дані в застосунках Pocket."},
     "bluetooth": {"NSBluetoothAlwaysUsageDescription": "Bluetooth потрібен застосункам Pocket, які працюють з пристроями поруч."},
     "localNetwork": {"NSLocalNetworkUsageDescription": "Локальна мережа потрібна застосункам Pocket, які керують пристроями вдома."},
+    "mediaLibrary": {"NSAppleMusicUsageDescription": "Медіатека потрібна застосункам Pocket, які відтворюють твою музику."},
 }
 
 

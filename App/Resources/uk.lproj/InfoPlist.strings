@@ -16,3 +16,4 @@
 "NSFaceIDUsageDescription" = "Face ID захищає приватні дані в застосунках Pocket.";
 "NSBluetoothAlwaysUsageDescription" = "Bluetooth потрібен застосункам Pocket, які працюють з пристроями поруч.";
 "NSLocalNetworkUsageDescription" = "Локальна мережа потрібна застосункам Pocket, які керують пристроями вдома.";
+"NSAppleMusicUsageDescription" = "Медіатека потрібна застосункам Pocket, які відтворюють твою музику.";

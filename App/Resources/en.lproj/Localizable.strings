@@ -59,3 +59,4 @@
 "permission.faceID" = "Face ID";
 "permission.bluetooth" = "Bluetooth";
 "permission.localNetwork" = "Local network";
+"permission.mediaLibrary" = "Media library";

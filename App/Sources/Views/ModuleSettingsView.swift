@@ -203,6 +203,7 @@ extension ModulePermission {
         case .faceID: String(localized: "permission.faceID")
         case .bluetooth: String(localized: "permission.bluetooth")
         case .localNetwork: String(localized: "permission.localNetwork")
+        case .mediaLibrary: String(localized: "permission.mediaLibrary")
         }
     }
 }

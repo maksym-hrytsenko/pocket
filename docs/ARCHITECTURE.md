@@ -74,7 +74,7 @@ Pocket (хаб) ──▶ кожен модуль ──▶ pocket-kit
 | `product` | Назва library-продукту (і Swift-модуля) пакета |
 | `entry` | Тип, що реалізує `HubModule` |
 | `icon` | Іконка застосунку для іконки хабу: `{"image": "<шлях до квадратного PNG у репозиторії>"}` (колишня іконка застосунку) або `{"symbol": "<SF Symbol>", "color": "#RRGGBB"}`. Має збігатися з `ModuleIcon` у маніфесті. Без поля — іконка шаблону (`sparkles`, індиго) |
-| `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`, `localNetwork`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
+| `permissions` | Системні дозволи: `notifications`, `camera`, `microphone`, `photos`, `photosAdd`, `location`, `contacts`, `calendar`, `reminders`, `motion`, `health`, `speech`, `faceID`, `bluetooth`, `localNetwork`, `mediaLibrary`. Хаб додає відповідні `NS…UsageDescription` до свого Info.plist (тексти uk/ru/en — в `App/Resources/*/InfoPlist.strings`) |
 | `widgets` | Необов'язково: віджети модуля, `{"product": "<library>", "entry": "<тип>"}`. Хаб збирає з них своє розширення `PocketWidgets` (див. [Віджети](#віджети)) |
 | `intents` | Необов'язково: публічний тип `AppIntentsPackage` з продукту модуля. Хаб реєструє через нього дії для Siri та Команд |
 | `backgroundModes` | Необов'язково: фонові режими iOS, поки лише `["audio"]` (звук і мікрофон далі працюють, коли Pocket згорнуто). Хаб додає їх до `UIBackgroundModes` поруч із власним `fetch` |
