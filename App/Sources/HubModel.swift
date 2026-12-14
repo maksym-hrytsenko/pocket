@@ -32,6 +32,8 @@ final class HubModel {
 
     @ObservationIgnored private let hubDefaults: UserDefaults
     @ObservationIgnored private var contexts: [String: ModuleContext] = [:]
+    /// One store of shared daily measures (e.g. water) for every module.
+    @ObservationIgnored private lazy var sharedMeasures = SharedMeasureStore(defaults: hubDefaults, key: "hub.sharedMeasures")
     @ObservationIgnored private var didRestoreLastModule = false
     @ObservationIgnored private var didLaunchModules = false
 
@@ -83,7 +85,8 @@ final class HubModel {
             moduleName: module(id)?.manifest.name,
             iconFileURL: NotificationIcons.fileURL(for: id),
             exitToHub: { [weak self] in self?.closeModules() },
-            showSettings: { [weak self] in self?.settingsModule = ModuleRoute(moduleID: id) }
+            showSettings: { [weak self] in self?.settingsModule = ModuleRoute(moduleID: id) },
+            sharedMeasures: sharedMeasures
         )
         module(id)?.manifest.settings.registerDefaults(in: defaults)
         contexts[id] = context
