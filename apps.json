@@ -44,6 +44,12 @@
       "repo": "https://github.com/maksym-hrytsenko/glow.git",
       "ref": "main",
       "localPath": "../glow"
+    },
+    {
+      "id": "kopiyka",
+      "repo": "https://github.com/maksym-hrytsenko/kopiyka.git",
+      "ref": "main",
+      "localPath": "../kopiyka"
     }
   ]
 }
