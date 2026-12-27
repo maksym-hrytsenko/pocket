@@ -216,6 +216,6 @@ try await context.notifier.schedule(
 
 ## Підпис і нагадування
 
-- `make device` збирає з `-allowProvisioningUpdates`: Xcode сам створює або оновлює профіль Personal Team. Після встановлення `tools/pocket.py signing` читає `ExpirationDate` з профілю і пише `build/last-install.json`.
+- `make device` збирає з `-allowProvisioningUpdates`: Xcode сам створює або оновлює профіль Personal Team. Xcode бере закешований профіль, доки той не спливе, тому перед збіркою `tools/pocket.py renew-profiles` переносить профілі `<префікс>.pocket*`, у яких лишилося менше 6 днів, у `~/Library/Developer/Xcode/UserData/Provisioning Profiles (old Pocket)`. Тоді Xcode отримує новий профіль, і кожне встановлення дає повні 7 днів. Після встановлення `tools/pocket.py signing` читає `ExpirationDate` з профілю і пише `build/last-install.json`.
 - На телефоні `SigningMonitor` під час кожної активації застосунку читає той самий профіль із бандла і планує два сповіщення: за 24 і за 3 години до кінця. За 2 дні на головному екрані з'являється банер.
 - На Mac `make reminder` ставить LaunchAgent `pocket.signing-reminder`, який двічі на день виконує `tools/pocket.py check-signing --notify` і показує сповіщення macOS, якщо до кінця лишилося менше 1,5 доби.

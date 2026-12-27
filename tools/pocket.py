@@ -634,6 +634,53 @@ def cmd_signing(args: argparse.Namespace) -> None:
     info(f"signing valid until {expires:%Y-%m-%d %H:%M} ({days:.1f} days, team: {profile.get('TeamName', '?')})")
 
 
+# Xcode keeps using a cached free-team profile until it has expired, so a reinstall
+# would not extend the 7-day signature. Moving the profile aside makes the next
+# -allowProvisioningUpdates build fetch a fresh one.
+PROFILE_DIRS = [
+    Path.home() / "Library" / "Developer" / "Xcode" / "UserData" / "Provisioning Profiles",
+    Path.home() / "Library" / "MobileDevice" / "Provisioning Profiles",
+]
+
+
+def bundle_id_prefix() -> str:
+    for name in ("Local.xcconfig", "App.xcconfig"):
+        path = ROOT / "Config" / name
+        if path.exists():
+            match = re.search(r"^\s*BUNDLE_ID_PREFIX\s*=\s*(\S+)", path.read_text(encoding="utf-8"), re.M)
+            if match:
+                return match.group(1)
+    raise PocketError("BUNDLE_ID_PREFIX not found in Config/Local.xcconfig or Config/App.xcconfig")
+
+
+def cmd_renew_profiles(args: argparse.Namespace) -> None:
+    base = f"{bundle_id_prefix()}.{HUB_TARGET.lower()}"
+    now = dt.datetime.now(dt.timezone.utc)
+    moved = 0
+    for folder in PROFILE_DIRS:
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.mobileprovision")):
+            try:
+                profile = plistlib.loads(run(["security", "cms", "-D", "-i", str(path)]).encode())
+            except (PocketError, plistlib.InvalidFileException):
+                continue
+            app_id = profile.get("Entitlements", {}).get("application-identifier", "")
+            bundle = app_id.split(".", 1)[1] if "." in app_id else ""
+            if bundle != base and not bundle.startswith(base + "."):
+                continue
+            days = (profile["ExpirationDate"].replace(tzinfo=dt.timezone.utc) - now).total_seconds() / 86400
+            if days >= args.min_days:
+                continue
+            backup = folder.parent / f"{folder.name} (old Pocket)"
+            backup.mkdir(exist_ok=True)
+            shutil.move(str(path), backup / path.name)
+            info(f"renew profile for {bundle} ({days:.1f} days left)")
+            moved += 1
+    if not moved:
+        info(f"profiles for {base}: fresh enough (>= {args.min_days:g} days)")
+
+
 def remaining_days() -> tuple[float, dt.datetime] | None:
     if not LAST_INSTALL.exists():
         return None
@@ -798,6 +845,10 @@ def main() -> None:
     p.add_argument("app", help="path to Pocket.app")
     p.add_argument("--device", default="")
     p.set_defaults(func=cmd_signing)
+
+    p = sub.add_parser("renew-profiles", help="move aside Pocket profiles that expire soon so Xcode fetches fresh ones")
+    p.add_argument("--min-days", type=float, default=6.0)
+    p.set_defaults(func=cmd_renew_profiles)
 
     p = sub.add_parser("check-signing", help="warn when the installed build is about to expire")
     p.add_argument("--notify", action="store_true", help="show a macOS notification")

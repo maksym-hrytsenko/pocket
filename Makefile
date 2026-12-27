@@ -36,9 +36,11 @@ build: project
 	@echo "Simulator build OK"
 
 # Builds for the connected iPhone (free Apple ID signing), installs, launches,
-# and records when the 7-day signature expires.
+# and records when the 7-day signature expires. Profiles with less than 6 days
+# left are renewed first (Xcode would otherwise reuse them until they expire).
 device: project
 	@UDID=$$($(POCKET) device "$(DEVICE)") || exit 1; \
+	$(POCKET) renew-profiles || exit 1; \
 	echo "▸ build for $$UDID"; \
 	$(XCODEBUILD) -configuration Debug -destination "platform=iOS,id=$$UDID" -allowProvisioningUpdates \
 		CURRENT_PROJECT_VERSION=$$(date +%Y%m%d%H%M) build || exit 1; \
